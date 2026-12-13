@@ -120,10 +120,10 @@ export function AboutSnapshot() {
                   </p>
 
                   <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
-                    Rather than starter templates, my portfolio consists of complex enterprise systems:
-                    a <span className="text-foreground font-medium">5-tier logistics operating network</span> (Venba), 
-                    a <span className="text-foreground font-medium">campus ERP serving 4,500+ users</span> (Collabon), 
-                    and an <span className="text-foreground font-medium">agricultural commerce marketplace</span> (eMagriGoat).
+                    Rather than starter templates, my portfolio focuses on complex enterprise systems:
+                    a <span className="text-foreground font-medium">Multi-Role Logistics Platform</span> (3 web admin panels + 2 mobile apps),{' '}
+                    a <span className="text-foreground font-medium">School &amp; College Management ERP</span> (web modules + Expo app + social feed),{' '}
+                    and an <span className="text-foreground font-medium">Agriculture E-Commerce Platform</span> (Next.js storefront + inventory admin panel).
                   </p>
                 </div>
 

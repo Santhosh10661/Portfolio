@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 
 /**
  * TypeWriter — Renders text one character at a time with a blinking cursor.
@@ -95,10 +94,9 @@ export function MultiLineTypeWriter({
  */
 export function BlinkingCursor({ className = '' }) {
   return (
-    <motion.span
-      className={`inline-block w-[8px] h-[1.15em] bg-accent align-text-bottom ${className}`}
-      animate={{ opacity: [1, 0] }}
-      transition={{ duration: 1.1, repeat: Infinity, repeatType: 'reverse', ease: 'steps(1)' }}
+    <span
+      className={`inline-block w-[8px] h-[1.15em] bg-accent align-text-bottom animate-blink ${className}`}
+      aria-hidden="true"
     />
   );
 }

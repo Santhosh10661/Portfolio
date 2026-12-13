@@ -120,6 +120,7 @@ export function Hero() {
                     <Str>{`"React.js"`}</Str>
                     <Punct>,</Punct> <Str>{`"Next.js"`}</Str>
                     <Punct>,</Punct> <Str>{`"React Native"`}</Str>
+                    <Punct>,</Punct> <Str>{`"Material UI"`}</Str>
                     <Punct>,</Punct> <Str>{`"Tailwind CSS"`}</Str>
                     <Punct>],</Punct>
                   </div>
@@ -134,12 +135,6 @@ export function Hero() {
                     <Punct>:</Punct> <Num>6</Num>
                     <Punct>,</Punct>{' '}
                     <Comment>{'// production projects shipped'}</Comment>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>certifications</Tag>
-                    <Punct>:</Punct> <Num>4</Num>
-                    <Punct>,</Punct>{' '}
-                    <Comment>{'// Meta & Google verified'}</Comment>
                   </div>
                   <div className="pl-4 sm:pl-6">
                     <Tag>hireable</Tag>
@@ -232,10 +227,7 @@ export function Hero() {
                 >
                   <div className="font-mono text-lg sm:text-xl font-bold text-accent">
                     {/\d/.test(stat.value) ? (
-                      <AnimatedCounter
-                        value={parseInt(stat.value)}
-                        suffix={stat.value.replace(/\d+/, '')}
-                      />
+                      <AnimatedCounter value={stat.value} />
                     ) : (
                       stat.value
                     )}

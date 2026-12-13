@@ -3,9 +3,9 @@ export const personalInfo = {
   title: 'Frontend Developer',
   roles: [
     'Frontend Developer',
-    'React & Next.js Specialist',
+    'React & Next.js Developer',
     'React Native Mobile Developer',
-    'UI/UX Enthusiast',
+    'Cross-Platform UI Engineer',
   ],
   location: 'Chennai, Tamil Nadu, India',
   email: 'santhoshkfwd@gmail.com',
@@ -13,13 +13,14 @@ export const personalInfo = {
   address: 'No.31, Nehru Colony Second Street, Darasuram, Kumbakonam - 612702',
   linkedin: 'https://linkedin.com/in/santhosh-kannan16',
   github: 'https://github.com/Santhosh10661',
+  website: 'https://santhosh16portfolio.netlify.app',
   resumeUrl: '/Santhosh_K_Resume.pdf',
-  bio: `Frontend Developer with 1.5+ years building and shipping production web and mobile apps using React.js, React Native (Expo and CLI/bare workflow), and Next.js. Delivered large-scale, multi-role platforms across ERP, e-commerce, and logistics domains. Strong in REST API integration, state management (Redux Toolkit, Context API), cross-platform mobile delivery, and responsive UI development.`,
+  bio: `Frontend Developer with 1.5+ years building and shipping production web and mobile apps using React.js, React Native (Expo and CLI/bare workflow), and Next.js. Delivered large-scale, multi-role platforms across ERP, e-commerce, and logistics domains. Strong in REST API integration, state management (Redux Toolkit, Context API), code review, and responsive UI development across Material UI (MUI), SCSS, and Tailwind CSS.`,
   shortBio: `Frontend Developer specializing in React.js, Next.js, and React Native. Experienced in delivering high-impact web and mobile solutions across ERP, e-commerce, and logistics.`,
   stats: [
     { label: 'Years Experience', value: '1.5+' },
     { label: 'Projects Delivered', value: '6+' },
     { label: 'Mobile Platforms', value: 'iOS & Android' },
-    { label: 'Certifications', value: '4' },
+    { label: 'Core Focus', value: 'Web & Mobile' },
   ],
 };

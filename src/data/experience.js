@@ -6,13 +6,13 @@ export const experiences = [
     period: 'Nov 2025 - Present',
     type: 'Full-time',
     description:
-      'Developing and shipping production frontend modules for multi-role ERP, logistics, and e-commerce platforms. Driving high delivery velocity, performance tuning, and cross-platform mobile UI integration.',
+      'Developing and shipping production frontend modules for multi-role ERP, logistics, and e-commerce platforms. Focused on delivery velocity, code review quality, and cross-platform web and mobile UI integration.',
     achievements: [
-      'Delivered frontend modules for Venba Logistics: 3 admin web panels and 2 React Native CLI mobile apps ahead of scheduled deadline.',
-      'Spearheaded performance tuning, state normalization with Redux Toolkit, and reusable design components across enterprise platforms.',
-      'Integrated resilient REST APIs and optimized client-side caching for high-concurrency web and mobile users.',
+      'Delivered frontend modules for a Multi-Role Logistics Platform: 3 admin web panels and 2 React Native CLI mobile apps ahead of schedule.',
+      'Built Super Admin, Consignee/Consignor, and Transporter interfaces with state normalization using Redux Toolkit and reusable UI components.',
+      'Coordinated closely with backend and QA engineers to integrate resilient REST APIs and maintain strict delivery timelines.',
     ],
-    technologies: ['React.js', 'React Native CLI', 'Next.js', 'Redux Toolkit', 'Tailwind CSS', 'Axios'],
+    technologies: ['React.js', 'React Native CLI', 'Next.js', 'Redux Toolkit', 'Material UI (MUI)', 'SCSS', 'Axios'],
   },
   {
     role: 'Software Developer Trainee',
@@ -21,13 +21,13 @@ export const experiences = [
     period: 'May 2025 - Oct 2025',
     type: 'Full-time',
     description:
-      'Delivered full-stack e-commerce and educational management projects from wireframe to production deployment.',
+      'Built production e-commerce and educational management platforms across web portals and companion mobile applications.',
     achievements: [
-      'Engineered Collabon school ERP web modules for timetable scheduling and student records.',
-      'Developed companion React Native Expo mobile app for student/faculty attendance.',
-      'Built customer e-commerce store with Next.js alongside inventory admin dashboard for eMagriGoat.',
+      'Engineered School & College Management ERP web modules for attendance, period/timetable scheduling, student, staff, academic, and curriculum management.',
+      'Developed companion React Native (Expo) app for students and teachers to mark period-wise attendance and update curriculum units in real time.',
+      'Built the customer-facing Agriculture E-Commerce storefront with Next.js alongside an inventory, offers, user, and order management admin panel.',
     ],
-    technologies: ['React.js', 'Next.js', 'React Native (Expo)', 'REST APIs', 'SCSS', 'Tailwind CSS'],
+    technologies: ['React.js', 'Next.js', 'React Native (Expo)', 'Context API', 'REST APIs', 'Tailwind CSS'],
   },
   {
     role: 'Frontend Developer - Intern',
@@ -36,11 +36,11 @@ export const experiences = [
     period: 'Mar 2025 - Apr 2025',
     type: 'Internship',
     description:
-      'Created modular React UI interfaces, mastered API integration patterns, and built responsive web layouts matching Figma design specifications.',
+      'Created modular React UI interfaces, mastered REST API integration patterns, and built responsive web layouts matching design specifications.',
     achievements: [
       'Implemented responsive UI components with clean HTML5, CSS3, and modern ES6+ JavaScript.',
-      'Collaborated closely with backend engineers on REST endpoint contract validations.',
+      'Collaborated with backend engineers on REST endpoint contract validations and Agile sprint workflows.',
     ],
-    technologies: ['React.js', 'JavaScript', 'HTML5/CSS3', 'Git', 'Bootstrap'],
+    technologies: ['React.js', 'React Hooks', 'JavaScript (ES6+)', 'HTML5/CSS3', 'Git/GitHub'],
   },
 ];

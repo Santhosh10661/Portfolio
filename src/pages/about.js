@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { ArrowDownToLine, MapPin, Mail, Laptop, Terminal as TerminalIcon } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Container } from '@/components/ui/Container';
@@ -7,13 +6,12 @@ import { SpotlightCard } from '@/components/ui/Motion';
 import { Button } from '@/components/ui/Button';
 import { personalInfo } from '@/data/personal';
 import { educations } from '@/data/education';
-import { certifications } from '@/data/certifications';
 
 export default function AboutPage() {
   return (
     <Layout
       title="About Santhosh K | Frontend Developer"
-      description="Professional background, MCA education, enterprise software engineering experience at Kriha IT Solutions, and technical certifications."
+      description="Professional background, MCA education, and enterprise software engineering experience at Kriha IT Solutions."
     >
       <div className="py-12 sm:py-24 dev-grid-bg">
         <Container>
@@ -80,7 +78,7 @@ export default function AboutPage() {
                 At <strong className="text-foreground">Kriha IT Solutions</strong>, I progressed from intern to software developer trainee and now Junior Software Developer. In this role, I focus on delivering high-performance UI modules, integrating robust REST API contracts, and ensuring accessible, responsive design across web and mobile platforms.
               </p>
               <p>
-                I prioritize performance, accessibility (WCAG AA), and maintainability. When building multi-panel systems like <strong className="text-foreground">Venba</strong> (3 Web Admin Panels + 2 Native Apps), <strong className="text-foreground">Collabon</strong> (Campus ERP + Expo Mobile App + Social Feed), or <strong className="text-foreground">eMagriGoat</strong> (Next.js E-Commerce + Live Admin Control), I focus on predictable state machines, clean component boundaries, and sub-second user responsiveness.
+                I prioritize code review quality, accessibility (WCAG AA), and maintainability. When building multi-panel systems like our <strong className="text-foreground">Multi-Role Logistics Platform</strong> (3 Web Admin Panels + 2 Native Apps), <strong className="text-foreground">School &amp; College Management ERP</strong> (Web Modules + Expo Mobile App + Social Feed), or <strong className="text-foreground">Agriculture E-Commerce Platform</strong> (Next.js Storefront + Inventory Admin Panel), I focus on predictable state machines, clean component boundaries, and sub-second responsiveness.
               </p>
 
               <div className="pt-4 font-mono">
@@ -115,7 +113,7 @@ export default function AboutPage() {
           </div>
 
           {/* Academic Credentials */}
-          <div className="mb-24">
+          <div>
             <SectionHeading
               badge="git log -- education"
               title="Academic Foundation"
@@ -136,43 +134,6 @@ export default function AboutPage() {
                     <p className="text-xs font-semibold text-syntax-function mb-2">{edu.institution}</p>
                     <p className="text-[11px] text-text-secondary/70 mb-3">{edu.university} &middot; {edu.location}</p>
                     <p className="text-xs text-text-secondary leading-relaxed font-sans">{edu.description}</p>
-                  </div>
-                </SpotlightCard>
-              ))}
-            </div>
-          </div>
-
-          {/* Certifications Section */}
-          <div>
-            <SectionHeading
-              badge="npm test --acc"
-              title="Verified Certifications"
-              description="Recognized Meta and Google certifications in React, JavaScript, and Frontend Development."
-              align="left"
-            />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-mono">
-              {certifications.map((cert) => (
-                <SpotlightCard key={cert.id} className="p-4 bg-bg-secondary border-border/90 flex flex-col justify-between shadow-xl">
-                  <div>
-                    <div className="relative aspect-[4/3] rounded-md overflow-hidden mb-3 bg-bg-tertiary">
-                      <Image
-                        src={cert.image}
-                        alt={cert.title}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, 25vw"
-                      />
-                    </div>
-                    <span className="text-[11px] text-accent font-semibold">{cert.issuer}</span>
-                    <h4 className="text-sm font-bold text-foreground mt-1 mb-1 leading-snug">{cert.title}</h4>
-                    <p className="text-[11px] text-syntax-string mb-2">Grade: {cert.grade} &middot; {cert.date}</p>
-                  </div>
-                  <div className="pt-2 border-t border-border flex flex-wrap gap-1">
-                    {cert.skills.map((s) => (
-                      <span key={s} className="text-[9px] text-text-secondary bg-bg-tertiary px-1.5 py-0.5 rounded">
-                        +{s}
-                      </span>
-                    ))}
                   </div>
                 </SpotlightCard>
               ))}

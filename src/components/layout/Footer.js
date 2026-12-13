@@ -93,28 +93,28 @@ export function Footer() {
             <ul className="space-y-2 text-xs">
               <li>
                 <Link
-                  href="/projects/venba"
+                  href="/projects/logistics-platform"
                   className="inline-flex items-center gap-1 text-text-secondary hover:text-accent transition-colors"
                 >
-                  <span>venba-logistics</span>
+                  <span>multi-role-logistics</span>
                   <ArrowUpRight className="w-3 h-3 opacity-60" />
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/projects/collabon"
+                  href="/projects/campus-management-erp"
                   className="inline-flex items-center gap-1 text-text-secondary hover:text-accent transition-colors"
                 >
-                  <span>collabon-erp</span>
+                  <span>campus-management-erp</span>
                   <ArrowUpRight className="w-3 h-3 opacity-60" />
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/projects/emagrigoat"
+                  href="/projects/agriculture-ecommerce"
                   className="inline-flex items-center gap-1 text-text-secondary hover:text-accent transition-colors"
                 >
-                  <span>emagrigoat-commerce</span>
+                  <span>agriculture-ecommerce</span>
                   <ArrowUpRight className="w-3 h-3 opacity-60" />
                 </Link>
               </li>

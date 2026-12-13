@@ -20,22 +20,22 @@ import {
 } from 'lucide-react';
 
 export function ProjectMockup({ slug }) {
-  if (slug === 'venba') {
-    return <VenbaMockup />;
+  if (slug === 'logistics-platform') {
+    return <LogisticsMockup />;
   }
-  if (slug === 'collabon') {
-    return <CollabonMockup />;
+  if (slug === 'campus-management-erp') {
+    return <CampusErpMockup />;
   }
-  if (slug === 'emagrigoat') {
-    return <EmagriGoatMockup />;
+  if (slug === 'agriculture-ecommerce') {
+    return <AgriEcommerceMockup />;
   }
   return <DefaultSystemMockup slug={slug} />;
 }
 
 /* =========================================================================
-   1. VENBA LOGISTICS INTERACTIVE MOCKUP (3 Admin Panels + Mobile App)
+   1. MULTI-ROLE LOGISTICS INTERACTIVE MOCKUP (3 Admin Panels + Mobile App)
    ========================================================================= */
-function VenbaMockup() {
+function LogisticsMockup() {
   const [activeTab, setActiveTab] = useState('super-admin');
 
   return (
@@ -47,7 +47,7 @@ function VenbaMockup() {
           <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
           <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
           <span className="ml-3 text-[11px] font-mono text-text-secondary/80">
-            venba-logistics-os.internal
+            logistics-os.internal
           </span>
         </div>
 
@@ -246,7 +246,7 @@ function VenbaMockup() {
 
         {/* Footer Tech Spec */}
         <div className="pt-3 border-t border-border/50 flex flex-wrap items-center justify-between text-[11px] font-mono text-text-secondary">
-          <span>Stack: React.js · React Native CLI · Redux Toolkit · Axios · SCSS</span>
+          <span>Stack: React.js · React Native CLI · Redux Toolkit · Material UI · SCSS</span>
           <span className="text-accent">3 Web Panels + 2 Native Apps</span>
         </div>
       </div>
@@ -255,9 +255,9 @@ function VenbaMockup() {
 }
 
 /* =========================================================================
-   2. COLLABON ERP INTERACTIVE MOCKUP (Web + Expo Mobile + Social Feed)
+   2. CAMPUS ERP INTERACTIVE MOCKUP (Web + Expo Mobile + Social Feed)
    ========================================================================= */
-function CollabonMockup() {
+function CampusErpMockup() {
   const [activeTab, setActiveTab] = useState('scheduler');
   const [liked, setLiked] = useState(false);
 
@@ -270,7 +270,7 @@ function CollabonMockup() {
           <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
           <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
           <span className="ml-3 text-[11px] font-mono text-text-secondary/80">
-            collabon-erp.campus/portal
+            campus-erp.edu/portal
           </span>
         </div>
 
@@ -461,9 +461,9 @@ function CollabonMockup() {
 }
 
 /* =========================================================================
-   3. eMAGRIGOAT E-COMMERCE & ADMIN SUITE INTERACTIVE MOCKUP
+   3. AGRICULTURE E-COMMERCE & ADMIN SUITE INTERACTIVE MOCKUP
    ========================================================================= */
-function EmagriGoatMockup() {
+function AgriEcommerceMockup() {
   const [activeTab, setActiveTab] = useState('storefront');
   const [cartCount, setCartCount] = useState(2);
 
@@ -476,7 +476,7 @@ function EmagriGoatMockup() {
           <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
           <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
           <span className="ml-3 text-[11px] font-mono text-text-secondary/80">
-            emagrigoat-market.commerce
+            agri-commerce.store
           </span>
         </div>
 

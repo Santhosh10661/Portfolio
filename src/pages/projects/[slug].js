@@ -43,8 +43,11 @@ export default function ProjectDetailPage({ project }) {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground mb-3 font-mono">
-              kriha/{project.slug}
+              {project.title}
             </h1>
+            <p className="text-xs font-mono text-syntax-function mb-2">
+              repo: kriha/{project.slug}
+            </p>
             <p className="text-base sm:text-lg text-text-secondary leading-relaxed font-sans">
               {project.tagline}
             </p>
