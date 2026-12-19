@@ -311,13 +311,14 @@ export function ExperienceTimeline() {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-ink-soft">
                 <Image
                   src={selectedCert.image}
                   alt={selectedCert.title}
                   fill
+                  priority
                   className="object-contain"
-                  sizes="90vw"
+                  sizes="(max-width: 1024px) 92vw, 900px"
                 />
               </div>
             </motion.div>

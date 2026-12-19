@@ -75,8 +75,10 @@ export function Skills() {
     const yTo = gsap.quickTo(floatEl, 'y', { duration: 0.35, ease: 'power3.out' });
 
     const onMove = (e) => {
-      xTo(e.clientX + 28);
-      yTo(e.clientY - 72);
+      const targetX = Math.min(e.clientX + 44, window.innerWidth - 260);
+      const targetY = Math.max(88, e.clientY - 110);
+      xTo(targetX);
+      yTo(targetY);
     };
 
     section.addEventListener('mousemove', onMove, { passive: true });
@@ -245,7 +247,6 @@ export function Skills() {
               key={`${skill.category}-${skill.name}`}
               onMouseEnter={() => setHoveredSkill(skill)}
               onMouseLeave={() => setHoveredSkill(null)}
-              data-cursor="INFO"
               className="skill-row group relative grid cursor-default grid-cols-12 items-center gap-4 overflow-hidden px-2 py-4 transition-colors duration-300 hover:bg-vermilion hover:text-ivory sm:px-4 sm:py-5"
             >
               <span className="col-span-2 font-mono text-[11px] tracking-[0.16em] text-stone-light transition-colors group-hover:text-ivory sm:col-span-1">

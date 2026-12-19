@@ -93,26 +93,30 @@ export function CustomCursor() {
         ref={dotRef}
         aria-hidden="true"
         className={`pointer-events-none fixed left-0 top-0 z-[200] -translate-x-1/2 -translate-y-1/2 rounded-full bg-vermilion transition-[width,height,opacity] duration-200 ${
-          label ? 'h-0 w-0 opacity-0' : active ? 'h-1.5 w-1.5' : 'h-2.5 w-2.5'
+          active ? 'h-2 w-2' : 'h-2.5 w-2.5'
         }`}
         style={{ willChange: 'transform' }}
       />
       <div
         ref={ringRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed left-0 top-0 z-[199] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,background-color,border-color,transform] duration-300 ease-editorial ${
-          label
-            ? 'h-20 w-20 border-vermilion bg-vermilion text-ivory'
-            : active
-              ? 'h-12 w-12 border-vermilion bg-vermilion/10'
-              : 'h-9 w-9 border-vermilion/70 bg-transparent'
-        } ${pressed ? 'scale-90' : 'scale-100'}`}
+        className="pointer-events-none fixed left-0 top-0 z-[199]"
         style={{ willChange: 'transform' }}
       >
-        {label && (
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
-            {label}
-          </span>
+        {label ? (
+          <div className="translate-x-4 translate-y-4 whitespace-nowrap border border-vermilion bg-ink px-2.5 py-1 text-ivory">
+            <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.2em]">
+              {label}
+            </span>
+          </div>
+        ) : (
+          <div
+            className={`-translate-x-1/2 -translate-y-1/2 rounded-full border transition-[width,height,background-color,border-color,transform] duration-200 ease-editorial ${
+              active
+                ? 'h-11 w-11 border-vermilion bg-vermilion/10'
+                : 'h-8 w-8 border-vermilion/60 bg-transparent'
+            } ${pressed ? 'scale-90' : 'scale-100'}`}
+          />
         )}
       </div>
     </>

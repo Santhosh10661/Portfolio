@@ -129,8 +129,8 @@ export function FeaturedProjects() {
         ref={trackWrapperRef}
         className="relative w-full overflow-hidden lg:h-[100svh] lg:border-t lg:border-ink/15"
       >
-        {/* Horizontal Counter Bar (Desktop only) */}
-        <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 hidden items-center justify-between px-14 pt-6 font-mono text-[11px] uppercase tracking-[0.22em] text-stone lg:flex">
+        {/* Horizontal Counter Bar (Desktop only — clears 67px fixed header) */}
+        <div className="pointer-events-none absolute left-0 right-0 top-[68px] z-20 hidden items-center justify-between border-b border-ink/10 bg-ivory/90 px-14 py-3 font-mono text-[11px] uppercase tracking-[0.22em] text-stone backdrop-blur-sm lg:flex">
           <div className="flex items-center gap-4">
             <span className="font-semibold text-ink tabular-nums">
               {String(activeIdx + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
@@ -153,7 +153,7 @@ export function FeaturedProjects() {
             return (
               <article
                 key={project.slug}
-                className="project-panel relative flex w-full shrink-0 items-center px-6 py-16 sm:px-10 sm:py-20 lg:h-full lg:w-[92vw] lg:max-w-[1440px] lg:px-14 lg:pb-16 lg:pt-20"
+                className="project-panel relative flex w-full shrink-0 items-center px-6 py-16 sm:px-10 sm:py-20 lg:h-full lg:w-[92vw] lg:max-w-[1440px] lg:px-14 lg:pb-12 lg:pt-32"
               >
                 <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
                   {/* Text Column */}

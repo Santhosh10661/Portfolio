@@ -68,32 +68,47 @@ export function Hero({ introDone = true }) {
 
     const ctx = gsap.context(() => {
       if (introDone) {
+        const isMobile = window.innerWidth < 768;
         const chars = section.querySelectorAll('.hero-char');
         const reveals = section.querySelectorAll('.hero-reveal');
 
         const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
         tl.fromTo(
           chars,
-          { yPercent: 112, rotateZ: 3 },
-          { yPercent: 0, rotateZ: 0, duration: 0.95, stagger: 0.035 }
+          { yPercent: isMobile ? 60 : 112, rotateZ: isMobile ? 0 : 3 },
+          {
+            yPercent: 0,
+            rotateZ: 0,
+            duration: isMobile ? 0.55 : 0.9,
+            stagger: isMobile ? 0.02 : 0.032,
+          }
         )
           .fromTo(
             '.hero-k-block',
             { clipPath: 'inset(100% 0% 0% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.out' },
-            '-=0.65'
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: isMobile ? 0.45 : 0.7,
+              ease: 'expo.out',
+            },
+            isMobile ? '-=0.45' : '-=0.65'
           )
           .fromTo(
             reveals,
-            { opacity: 0, y: 26 },
-            { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 },
-            '-=0.55'
+            { opacity: 0, y: isMobile ? 16 : 24 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: isMobile ? 0.45 : 0.65,
+              stagger: isMobile ? 0.04 : 0.07,
+            },
+            isMobile ? '-=0.4' : '-=0.55'
           )
           .fromTo(
             dialRef.current,
             { opacity: 0, scale: 0.85 },
-            { opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' },
-            '-=0.7'
+            { opacity: 1, scale: 1, duration: 0.85, ease: 'expo.out' },
+            '-=0.65'
           );
       }
 
