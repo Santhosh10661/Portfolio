@@ -6,10 +6,10 @@ import { Skills } from '@/components/sections/Skills';
 import { ExperienceTimeline } from '@/components/sections/ExperienceTimeline';
 import { ContactCTA } from '@/components/sections/ContactCTA';
 
-export default function HomePage() {
+export default function HomePage({ introDone }) {
   return (
     <Layout>
-      <Hero />
+      <Hero introDone={introDone} />
       <AboutSnapshot />
       <FeaturedProjects />
       <Skills />

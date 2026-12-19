@@ -1,29 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import emailjs from '@emailjs/browser';
-import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, Loader2, Github, Linkedin, Copy, Check, Sparkles } from 'lucide-react';
+import gsap from 'gsap';
+import {
+  ArrowUpRight,
+  Copy,
+  Check,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
-import { Container } from '@/components/ui/Container';
-import { SpotlightCard, FadeIn } from '@/components/ui/Motion';
-import { Button } from '@/components/ui/Button';
-import { Input, Textarea } from '@/components/ui/Input';
 import { personalInfo } from '@/data/personal';
+import { Magnetic } from '@/components/core/Magnetic';
 
 export default function ContactPage() {
+  const pageRef = useRef(null);
   const [formData, setFormData] = useState({
     from_name: '',
     from_email: '',
     subject: '',
     message: '',
   });
-
-  const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
+  const [status, setStatus] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = (text) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  useEffect(() => {
+    if (!pageRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.contact-reveal',
+        { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.75, stagger: 0.08, ease: 'power4.out' }
+      );
+    }, pageRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const handleCopy = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2400);
+    }
   };
 
   const handleChange = (e) => {
@@ -51,12 +73,7 @@ export default function ContactPage() {
       );
 
       setStatus('success');
-      setFormData({
-        from_name: '',
-        from_email: '',
-        subject: '',
-        message: '',
-      });
+      setFormData({ from_name: '', from_email: '', subject: '', message: '' });
     } catch (err) {
       console.error('Email send failed:', err);
       try {
@@ -67,252 +84,241 @@ export default function ContactPage() {
         });
         if (res.ok) {
           setStatus('success');
-          setFormData({
-            from_name: '',
-            from_email: '',
-            subject: '',
-            message: '',
-          });
+          setFormData({ from_name: '', from_email: '', subject: '', message: '' });
           return;
         }
-      } catch (apiErr) {
-        // ignore
+      } catch {
+        // ignore fallback failure
       }
 
       setStatus('error');
       setErrorMessage(
-        'Could not send message automatically. Please reach out directly at santhoshkfwd@gmail.com'
+        `Could not send message automatically. Please email me directly at ${personalInfo.email}`
       );
     }
   };
 
   return (
     <Layout
-      title="Contact Santhosh K | Frontend Developer"
-      description="Connect with Santhosh K for frontend development, enterprise system implementation, and cross-platform mobile engineering opportunities."
+      title="Contact — Santhosh K | Frontend Developer"
+      description="Reach out to Santhosh K for frontend engineering and cross-platform mobile development opportunities."
     >
-      <div className="py-12 sm:py-24 dev-grid-bg">
-        <Container>
-          <div className="max-w-3xl mb-16 font-mono">
-            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-syntax-function/30 bg-syntax-function/10 px-3.5 py-1 text-xs font-semibold text-syntax-function shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-accent animate-pulse" />
-              curl -X POST /api/contact
+      <div
+        ref={pageRef}
+        className="editorial-grid-light min-h-screen bg-ivory pb-24 pt-32 text-ink sm:pt-40"
+      >
+        <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
+          <div className="contact-reveal mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+            <span className="text-vermilion">CONTACT / DIRECT TRANSMISSION</span>
+            <span className="inline-flex items-center gap-2 text-ink">
+              <span className="h-2 w-2 rounded-full bg-vermilion" />
+              OPEN FOR OPPORTUNITIES
             </span>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">
-              Let&apos;s build scalable systems together.
-            </h1>
-            <p className="text-sm sm:text-base text-text-secondary leading-relaxed font-sans">
-              Available for Frontend Developer and Cross-Platform engineering opportunities. Whether discussing complex logistics architecture, design systems, or component performance, let&apos;s talk.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            {/* Contact Form as Terminal Window */}
-            <div className="lg:col-span-7">
-              <div className="terminal-window shadow-2xl bg-bg-secondary border-border/90">
-                <div className="terminal-header flex items-center justify-between font-mono text-xs">
-                  <div className="flex items-center gap-2">
-                    <div className="flex gap-1.5">
-                      <span className="terminal-dot bg-red-500/80" />
-                      <span className="terminal-dot bg-yellow-500/80" />
-                      <span className="terminal-dot bg-green-500/80" />
-                    </div>
-                    <span className="text-text-secondary ml-1">POST /api/contact — dispatch.sh</span>
+          <h1 className="contact-reveal font-display text-[15vw] uppercase leading-[0.84] tracking-[-0.02em] text-ink sm:text-[11vw] lg:text-[8vw]">
+            LET&apos;S <span className="text-vermilion">TALK.</span>
+          </h1>
+
+          <div className="mt-14 grid grid-cols-1 gap-14 border-t border-ink/15 pt-12 lg:grid-cols-12">
+            {/* Editorial Form */}
+            <div className="contact-reveal lg:col-span-7">
+              {status === 'success' && (
+                <div className="mb-8 flex items-start gap-3 border border-ink bg-ink p-5 text-ivory">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-volt" />
+                  <div>
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-volt">
+                      Message Received
+                    </p>
+                    <p className="mt-1 text-sm text-ivory/80">
+                      Thanks for reaching out — I&apos;ll get back to you soon.
+                    </p>
                   </div>
-                  <span className="text-[11px] text-syntax-comment">status: ready</span>
+                </div>
+              )}
+
+              {status === 'error' && (
+                <div className="mb-8 flex items-start gap-3 border border-vermilion bg-vermilion/10 p-5 text-ink">
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-vermilion" />
+                  <div>
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-vermilion">
+                      Transmission Error
+                    </p>
+                    <p className="mt-1 text-sm">{errorMessage}</p>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-8">
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">
+                      01 / Your Name *
+                    </span>
+                    <input
+                      id="from_name"
+                      name="from_name"
+                      type="text"
+                      required
+                      placeholder="Jane Doe"
+                      value={formData.from_name}
+                      onChange={handleChange}
+                      className="mt-2 w-full border-0 border-b border-ink/30 bg-transparent px-0 py-3 font-grotesk text-lg text-ink placeholder:text-stone/50 focus:border-vermilion focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">
+                      02 / Your Email *
+                    </span>
+                    <input
+                      id="from_email"
+                      name="from_email"
+                      type="email"
+                      required
+                      placeholder="jane@company.com"
+                      value={formData.from_email}
+                      onChange={handleChange}
+                      className="mt-2 w-full border-0 border-b border-ink/30 bg-transparent px-0 py-3 font-grotesk text-lg text-ink placeholder:text-stone/50 focus:border-vermilion focus:outline-none"
+                    />
+                  </label>
                 </div>
 
-                <div className="p-6 sm:p-8 font-sans">
-                  {status === 'success' && (
-                    <div className="mb-6 flex items-start gap-3 rounded-lg border border-syntax-string/30 bg-syntax-string/10 p-4 text-xs font-mono text-foreground">
-                      <CheckCircle2 className="w-5 h-5 text-syntax-string shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-syntax-string">HTTP 200 OK — Message Dispatched</p>
-                        <p className="text-text-secondary mt-1">
-                          Thank you for reaching out. I will respond to your transmission promptly.
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                <label className="block">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">
+                    03 / Subject *
+                  </span>
+                  <input
+                    id="subject"
+                    name="subject"
+                    type="text"
+                    required
+                    placeholder="Frontend Role / Project Inquiry"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    className="mt-2 w-full border-0 border-b border-ink/30 bg-transparent px-0 py-3 font-grotesk text-lg text-ink placeholder:text-stone/50 focus:border-vermilion focus:outline-none"
+                  />
+                </label>
 
-                  {status === 'error' && (
-                    <div className="mb-6 flex items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-xs font-mono text-foreground">
-                      <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-red-400">HTTP 500 — Delivery Failed</p>
-                        <p className="text-text-secondary mt-1">{errorMessage}</p>
-                      </div>
-                    </div>
-                  )}
+                <label className="block">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">
+                    04 / Message *
+                  </span>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={5}
+                    required
+                    placeholder="Tell me about the role, team, or project..."
+                    value={formData.message}
+                    onChange={handleChange}
+                    className="mt-2 w-full resize-none border-0 border-b border-ink/30 bg-transparent px-0 py-3 font-grotesk text-lg text-ink placeholder:text-stone/50 focus:border-vermilion focus:outline-none"
+                  />
+                </label>
 
-                  <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <Input
-                        label="param: sender_name"
-                        id="from_name"
-                        name="from_name"
-                        placeholder="Jane Doe"
-                        required
-                        value={formData.from_name}
-                        onChange={handleChange}
-                      />
-                      <Input
-                        label="param: sender_email"
-                        id="from_email"
-                        name="from_email"
-                        type="email"
-                        placeholder="jane@company.com"
-                        required
-                        value={formData.from_email}
-                        onChange={handleChange}
-                      />
-                    </div>
-
-                    <Input
-                      label="header: subject"
-                      id="subject"
-                      name="subject"
-                      placeholder="Frontend Role / Architecture Discussion"
-                      required
-                      value={formData.subject}
-                      onChange={handleChange}
-                    />
-
-                    <Textarea
-                      label="payload: message_body"
-                      id="message"
-                      name="message"
-                      rows={5}
-                      placeholder="Enter requirements, role scope, or project specifications..."
-                      required
-                      value={formData.message}
-                      onChange={handleChange}
-                    />
-
-                    <Button
+                <div className="pt-2">
+                  <Magnetic strength={0.2}>
+                    <button
                       type="submit"
-                      size="lg"
-                      className="w-full font-mono text-xs"
                       disabled={status === 'loading'}
-                      icon={status === 'loading' ? Loader2 : Send}
+                      data-cursor="SEND"
+                      className="inline-flex items-center gap-3 bg-ink px-8 py-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-vermilion disabled:opacity-60"
                     >
-                      {status === 'loading' ? '$ dispatching payload...' : '$ ./send-message.sh'}
-                    </Button>
-                  </form>
+                      {status === 'loading' ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Sending Message...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Send Message</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
+                  </Magnetic>
                 </div>
-              </div>
+              </form>
             </div>
 
-            {/* Sidebar Info */}
-            <div className="lg:col-span-5 space-y-6">
-              <SpotlightCard className="p-6 sm:p-8 border border-border/80 space-y-6 shadow-xl">
-                <h3 className="font-mono text-xs uppercase tracking-wider text-accent border-b border-border pb-3 font-semibold">
-                  Verified Contact Direct
-                </h3>
-
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shrink-0">
-                      <Mail className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1">
-                      <span className="text-xs font-mono text-text-secondary block">Primary Email</span>
-                      <div className="flex items-center justify-between">
-                        <a
-                          href={`mailto:${personalInfo.email}`}
-                          className="text-sm font-semibold text-foreground hover:text-accent transition-colors"
-                        >
-                          {personalInfo.email}
-                        </a>
-                        <button
-                          onClick={() => handleCopy(personalInfo.email)}
-                          className="text-xs font-mono text-text-secondary hover:text-accent p-1"
-                          title="Copy email"
-                        >
-                          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shrink-0">
-                      <Phone className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-mono text-text-secondary block">Phone</span>
-                      <a
-                        href={`tel:${personalInfo.phone.replace(/\s+/g, '')}`}
-                        className="text-sm font-semibold text-foreground hover:text-accent transition-colors font-mono"
-                      >
-                        {personalInfo.phone}
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shrink-0">
-                      <MapPin className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-mono text-text-secondary block">Current Location</span>
-                      <p className="text-sm font-semibold text-foreground">
-                        {personalInfo.location}
-                      </p>
-                      <p className="text-xs text-text-secondary mt-0.5">
-                        {personalInfo.address}
-                      </p>
-                    </div>
-                  </div>
+            {/* Direct Info Column */}
+            <aside className="contact-reveal space-y-10 lg:col-span-5 lg:border-l lg:border-ink/15 lg:pl-12">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+                  PRIMARY EMAIL
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <a
+                    href={`mailto:${personalInfo.email}`}
+                    className="editorial-link font-grotesk text-2xl font-bold text-ink hover:text-vermilion"
+                  >
+                    {personalInfo.email}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    aria-label="Copy email address"
+                    className="border border-ink/25 p-2 text-ink transition-colors hover:bg-ink hover:text-ivory"
+                  >
+                    {copied ? (
+                      <Check className="h-4 w-4 text-vermilion" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </button>
                 </div>
-              </SpotlightCard>
+              </div>
 
-              {/* Profiles */}
-              <SpotlightCard className="p-6 sm:p-8 border border-border/80 shadow-xl">
-                <h3 className="font-mono text-xs uppercase tracking-wider text-accent border-b border-border pb-3 mb-4 font-semibold">
-                  Engineering Profiles
-                </h3>
-                <div className="space-y-3">
+              <div className="border-t border-ink/15 pt-8">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+                  PHONE
+                </p>
+                <a
+                  href={`tel:${personalInfo.phone.replace(/\s+/g, '')}`}
+                  className="mt-2 inline-block font-grotesk text-xl font-bold text-ink hover:text-vermilion"
+                >
+                  {personalInfo.phone}
+                </a>
+              </div>
+
+              <div className="border-t border-ink/15 pt-8">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+                  LOCATION
+                </p>
+                <p className="mt-2 font-grotesk text-xl font-bold text-ink">
+                  {personalInfo.location}
+                </p>
+                <p className="mt-1 text-sm text-stone">{personalInfo.address}</p>
+              </div>
+
+              <div className="border-t border-ink/15 pt-8">
+                <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+                  PROFILES
+                </p>
+                <div className="flex flex-wrap gap-3">
                   <a
                     href={personalInfo.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-3.5 rounded-xl bg-bg-tertiary/60 hover:bg-bg-tertiary border border-border/60 hover:border-accent/40 transition-all group"
+                    className="inline-flex items-center gap-2 border border-ink px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-ivory"
                   >
-                    <div className="flex items-center gap-3">
-                      <Linkedin className="w-4 h-4 text-accent" />
-                      <div>
-                        <span className="text-sm font-semibold text-foreground block">LinkedIn</span>
-                        <span className="text-[11px] font-mono text-text-secondary">/in/santhosh-kannan16</span>
-                      </div>
-                    </div>
-                    <span className="text-xs font-mono text-text-secondary group-hover:text-accent">
-                      Connect &rarr;
-                    </span>
+                    <span>LinkedIn</span>
+                    <ArrowUpRight className="h-4 w-4" />
                   </a>
-
                   <a
                     href={personalInfo.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-3.5 rounded-xl bg-bg-tertiary/60 hover:bg-bg-tertiary border border-border/60 hover:border-accent/40 transition-all group"
+                    className="inline-flex items-center gap-2 border border-ink px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-ivory"
                   >
-                    <div className="flex items-center gap-3">
-                      <Github className="w-4 h-4 text-accent" />
-                      <div>
-                        <span className="text-sm font-semibold text-foreground block">GitHub</span>
-                        <span className="text-[11px] font-mono text-text-secondary">/Santhosh10661</span>
-                      </div>
-                    </div>
-                    <span className="text-xs font-mono text-text-secondary group-hover:text-accent">
-                      Follow &rarr;
-                    </span>
+                    <span >GitHub</span>
+                    <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
-              </SpotlightCard>
-            </div>
+              </div>
+            </aside>
           </div>
-        </Container>
+        </div>
       </div>
     </Layout>
   );

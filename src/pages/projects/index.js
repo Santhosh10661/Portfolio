@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, ShieldCheck, FolderGit2, GitBranch } from 'lucide-react';
+import gsap from 'gsap';
+import { ArrowUpRight, Github } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
-import { Container } from '@/components/ui/Container';
-import { SpotlightCard } from '@/components/ui/Motion';
-import { Button } from '@/components/ui/Button';
 import { projects } from '@/data/projects';
-import { ProjectMockup } from '@/components/ui/ProjectMockup';
+import { EditorialProjectVisual } from '@/components/ui/EditorialProjectVisual';
+import { ContactCTA } from '@/components/sections/ContactCTA';
+import { Magnetic } from '@/components/core/Magnetic';
 
 const categories = [
   'All',
@@ -19,162 +19,189 @@ const categories = [
 
 export default function ProjectsIndexPage() {
   const [activeCategory, setActiveCategory] = useState('All');
+  const heroRef = useRef(null);
 
-  const filteredProjects =
+  const filtered =
     activeCategory === 'All'
       ? projects
       : projects.filter((p) => p.category === activeCategory);
 
+  useEffect(() => {
+    if (!heroRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.proj-hero-reveal',
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power4.out' }
+      );
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <Layout
-      title="Enterprise Systems & Architecture | Santhosh K - Frontend Developer"
-      description="Production case studies: multi-role logistics platforms, campus ERP systems with companion mobile apps, and high-performance e-commerce suites."
+      title="Selected Work — Santhosh K | Frontend Developer"
+      description="Case studies across logistics platforms, school & college ERPs, Next.js e-commerce, and design systems built by Santhosh K."
     >
-      <div className="py-12 sm:py-24 dev-grid-bg">
-        <Container>
+      <div ref={heroRef} className="editorial-grid-light bg-ivory pt-32 text-ink sm:pt-40">
+        <div className="mx-auto max-w-[1600px] px-6 pb-20 sm:px-10 lg:px-14 lg:pb-28">
           {/* Header */}
-          <div className="max-w-3xl mb-14 font-mono">
-            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-syntax-function/30 bg-syntax-function/10 px-3.5 py-1 text-xs font-semibold text-syntax-function shadow-sm">
-              <FolderGit2 className="w-3.5 h-3.5" />
-              git status --all-repositories
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">
-              Enterprise Platforms &amp; Systems
-            </h1>
-            <p className="text-sm sm:text-base text-text-secondary leading-relaxed font-sans">
-              Standardized case studies of real-world production platforms built during professional tenure at Kriha IT Solutions and open-source systems. Engineered for high concurrency, multi-role governance, and cross-platform reliability.
-            </p>
+          <div className="proj-hero-reveal mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+            <span className="text-vermilion">WORK / COMPLETE ARCHIVE</span>
+            <span>{String(projects.length).padStart(2, '0')} CASE STUDIES</span>
           </div>
 
-          {/* Interactive Filter Tabs with smooth layoutId sliding pill */}
-          <div className="flex flex-wrap items-center gap-2 mb-14 pb-4 border-b border-border/80">
+          <h1 className="proj-hero-reveal font-display text-[15vw] uppercase leading-[0.84] tracking-[-0.02em] text-ink sm:text-[11vw] lg:text-[8vw]">
+            SELECTED <span className="text-vermilion">WORK.</span>
+          </h1>
+
+          <p className="proj-hero-reveal mt-6 max-w-2xl text-base leading-relaxed text-stone sm:text-lg">
+            Production web platforms, companion React Native apps, and UI
+            systems built during my tenure at Kriha IT Solutions and independent
+            exploration.
+          </p>
+
+          {/* Editorial Filter Tabs */}
+          <div className="proj-hero-reveal mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-ink/15 py-4">
             {categories.map((cat) => {
               const isActive = activeCategory === cat;
               return (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`relative px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-colors ${
-                    isActive ? 'text-background font-bold' : 'text-text-secondary hover:text-foreground'
+                  className={`relative pb-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                    isActive
+                      ? 'font-semibold text-vermilion'
+                      : 'text-stone hover:text-ink'
                   }`}
                 >
+                  {cat}
                   {isActive && (
-                    <motion.div
-                      layoutId="activeCategoryPill"
-                      className="absolute inset-0 rounded-lg bg-accent shadow-md shadow-accent/25"
-                      transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
+                    <motion.span
+                      layoutId="workFilterLine"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-vermilion"
                     />
                   )}
-                  <span className="relative z-10">[{cat}]</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Projects Listing */}
-          <div className="space-y-14">
+          {/* Alternating Full-Width Editorial Spreads */}
+          <div className="mt-16 divide-y divide-ink/15">
             <AnimatePresence mode="wait">
-              {filteredProjects.map((project, idx) => (
-                <motion.div
-                  key={project.slug}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4, delay: idx * 0.08 }}
-                >
-                  <SpotlightCard className="p-0 border border-border/90 bg-bg-secondary hover:border-accent/40 shadow-2xl overflow-hidden">
-                    {/* Repo Bar */}
-                    <div className="flex items-center justify-between px-5 sm:px-7 py-3 bg-bg-tertiary border-b border-border font-mono text-xs">
-                      <div className="flex items-center gap-2">
-                        <FolderGit2 className="w-4 h-4 text-accent" />
-                        <span className="font-semibold text-foreground">kriha/{project.slug}</span>
-                        <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] bg-bg-secondary border border-border text-text-secondary">
-                          {project.tier}
+              {filtered.map((project, idx) => {
+                const isAlt = idx % 2 === 1;
+                return (
+                  <motion.article
+                    key={project.slug}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -16 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: idx * 0.06,
+                      ease: [0.19, 1, 0.22, 1],
+                    }}
+                    className="grid grid-cols-1 items-center gap-10 py-16 lg:grid-cols-12 lg:gap-12 lg:py-20"
+                  >
+                    <div
+                      className={`flex flex-col gap-6 lg:col-span-5 ${
+                        isAlt ? 'lg:order-2' : 'lg:order-1'
+                      }`}
+                    >
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="font-display text-6xl leading-none text-vermilion sm:text-7xl">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">
+                          {project.timeline}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-text-secondary text-[11px]">
-                        <GitBranch className="w-3 h-3 text-syntax-string" />
-                        <span>main</span>
-                        <span className="text-emerald-400 font-semibold">&middot; live</span>
+
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">
+                          {project.tier} · {project.category}
+                        </span>
+                        <h2 className="mt-2 font-grotesk text-3xl font-bold leading-tight text-ink sm:text-4xl">
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            data-cursor="CASE"
+                            className="transition-colors hover:text-vermilion"
+                          >
+                            {project.title}
+                          </Link>
+                        </h2>
+                        <p className="mt-3 text-sm leading-relaxed text-ink/75 sm:text-[15px]">
+                          {project.summary}
+                        </p>
                       </div>
-                    </div>
 
-                    <div className="p-6 sm:p-8 lg:p-10">
-                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                        {/* Left: Project Details */}
-                        <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
-                          <div>
-                            <div className="flex items-center gap-2 mb-2 font-mono text-xs text-syntax-comment">
-                              <span>scope: &quot;{project.category}&quot;</span>
-                            </div>
-
-                            <h2 className="text-2xl sm:text-3xl font-bold text-foreground hover:text-accent transition-colors font-mono">
-                              <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-2 group">
-                                <span>{project.title}</span>
-                                <ArrowUpRight className="w-5 h-5 text-accent opacity-0 -translate-x-2 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0" />
-                              </Link>
-                            </h2>
-
-                            <p className="mt-1 text-xs font-mono text-syntax-function font-medium">
-                              {project.tagline}
-                            </p>
-
-                            <p className="mt-4 text-sm text-text-secondary leading-relaxed">
-                              {project.summary}
-                            </p>
-                          </div>
-
-                          {/* Metrics Grid */}
-                          <div className="grid grid-cols-3 gap-2 py-3 border-y border-border/70 font-mono">
-                            {project.metrics.map((m) => (
-                              <div key={m.label} className="p-2 rounded bg-bg-tertiary/70 border border-border/60 text-center">
-                                <span className="text-xs sm:text-sm font-bold text-accent block">
-                                  {m.value}
-                                </span>
-                                <span className="text-[10px] text-text-secondary block mt-0.5 truncate">
-                                  {m.label}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-
-                          {/* Tech Tags */}
-                          <div className="flex flex-wrap gap-1.5 font-mono text-xs">
-                            {project.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-1 rounded bg-bg-tertiary border border-border text-text-secondary text-[11px]"
-                              >
-                                #{tag}
-                              </span>
-                            ))}
-                          </div>
-
-                          {/* CTAs */}
-                          <div className="pt-2 flex flex-wrap items-center gap-4">
-                            <Button href={`/projects/${project.slug}`} icon={ArrowRight}>
-                              View Architecture
-                            </Button>
-                            <span className="text-xs font-mono text-text-secondary flex items-center gap-1.5">
-                              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                              <span>{project.deploymentStatus}</span>
+                      {/* Key Metrics */}
+                      <div className="grid grid-cols-3 border-y border-ink/15 py-4">
+                        {project.metrics.map((m, i) => (
+                          <div
+                            key={m.label}
+                            className={i > 0 ? 'border-l border-ink/15 pl-3' : 'pr-3'}
+                          >
+                            <span className="block font-display text-xl uppercase leading-none text-ink sm:text-2xl">
+                              {m.value}
+                            </span>
+                            <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-stone">
+                              {m.label}
                             </span>
                           </div>
-                        </div>
+                        ))}
+                      </div>
 
-                        {/* Right: Interactive UI Mockup */}
-                        <div className="lg:col-span-7">
-                          <ProjectMockup slug={project.slug} />
-                        </div>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone">
+                        {project.tags.join('  /  ')}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-4 pt-1">
+                        <Magnetic strength={0.2}>
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            data-cursor="OPEN"
+                            className="group inline-flex items-center gap-2.5 bg-ink px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ivory transition-colors hover:bg-vermilion"
+                          >
+                            <span>Read Case Study</span>
+                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                          </Link>
+                        </Magnetic>
+                        {project.repoUrl && (
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="editorial-link inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-ink hover:text-vermilion"
+                          >
+                            <Github className="h-4 w-4" />
+                            <span>GitHub</span>
+                          </a>
+                        )}
                       </div>
                     </div>
-                  </SpotlightCard>
-                </motion.div>
-              ))}
+
+                    <div
+                      className={`lg:col-span-7 ${
+                        isAlt ? 'lg:order-1' : 'lg:order-2'
+                      }`}
+                    >
+                      <EditorialProjectVisual slug={project.slug} dark={isAlt} />
+                    </div>
+                  </motion.article>
+                );
+              })}
             </AnimatePresence>
           </div>
-        </Container>
+        </div>
       </div>
+      <ContactCTA />
     </Layout>
   );
 }

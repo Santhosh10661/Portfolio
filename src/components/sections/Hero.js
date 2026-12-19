@@ -1,248 +1,329 @@
-import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
-import { ArrowRight, Download, Copy, Check } from 'lucide-react';
-import { Container } from '@/components/ui/Container';
-import { Button } from '@/components/ui/Button';
-import { Terminal } from '@/components/ui/Terminal';
-import { Keyword, Str, Variable, Num, Comment, Punct, Tag } from '@/components/ui/Terminal';
-import { BlinkingCursor } from '@/components/ui/TypeWriter';
-import { StaggerContainer, staggerItem, Magnetic, AnimatedCounter } from '@/components/ui/Motion';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
 import { personalInfo } from '@/data/personal';
+import { useLenis } from '@/components/core/SmoothScrollProvider';
+import { Magnetic } from '@/components/core/Magnetic';
 
-export function Hero() {
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+const nameLetters = ['S', 'A', 'N', 'T', 'H', 'O', 'S', 'H'];
+
+export function Hero({ introDone = true }) {
   const sectionRef = useRef(null);
-  const [copied, setCopied] = useState(false);
+  const dialRef = useRef(null);
+  const ghostRef = useRef(null);
+  const headlineRef = useRef(null);
+  const rightColRef = useRef(null);
+  const bottomStripRef = useRef(null);
+  const [roleIdx, setRoleIdx] = useState(0);
+  const lenis = useLenis();
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
+  // Cycle roles cleanly
+  useEffect(() => {
+    const id = setInterval(() => {
+      setRoleIdx((prev) => (prev + 1) % personalInfo.roles.length);
+    }, 3200);
+    return () => clearInterval(id);
+  }, []);
 
-  const orbY = useSpring(useTransform(scrollYProgress, [0, 1], [0, 200]), {
-    stiffness: 100,
-    damping: 30,
-  });
-  const textY = useTransform(scrollYProgress, [0, 0.5], [0, 60]);
-  const opacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
+  // Mouse-reactive kinetic dial
+  useEffect(() => {
+    const dial = dialRef.current;
+    const section = sectionRef.current;
+    if (!dial || !section) return;
 
-  const copyEmail = () => {
-    navigator.clipboard?.writeText(personalInfo.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const isFine = window.matchMedia('(pointer: fine)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isFine || reduced) return;
+
+    const xTo = gsap.quickTo(dial, 'x', { duration: 0.7, ease: 'power3.out' });
+    const yTo = gsap.quickTo(dial, 'y', { duration: 0.7, ease: 'power3.out' });
+    const rotTo = gsap.quickTo(dial, 'rotation', { duration: 1.1, ease: 'power3.out' });
+
+    const onMove = (e) => {
+      const rect = section.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      xTo(nx * 26);
+      yTo(ny * 20);
+      rotTo(nx * 18);
+    };
+
+    section.addEventListener('mousemove', onMove, { passive: true });
+    return () => section.removeEventListener('mousemove', onMove);
+  }, []);
+
+  // Entrance & scroll-scrubbed parallax timeline
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      if (introDone) {
+        const chars = section.querySelectorAll('.hero-char');
+        const reveals = section.querySelectorAll('.hero-reveal');
+
+        const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+        tl.fromTo(
+          chars,
+          { yPercent: 112, rotateZ: 3 },
+          { yPercent: 0, rotateZ: 0, duration: 0.95, stagger: 0.035 }
+        )
+          .fromTo(
+            '.hero-k-block',
+            { clipPath: 'inset(100% 0% 0% 0%)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.out' },
+            '-=0.65'
+          )
+          .fromTo(
+            reveals,
+            { opacity: 0, y: 26 },
+            { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 },
+            '-=0.55'
+          )
+          .fromTo(
+            dialRef.current,
+            { opacity: 0, scale: 0.85 },
+            { opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' },
+            '-=0.7'
+          );
+      }
+
+      // Scroll-scrubbed parallax exit into next section
+      gsap.to(ghostRef.current, {
+        yPercent: -35,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+
+      gsap.to(headlineRef.current, {
+        yPercent: -14,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.5,
+        },
+      });
+
+      gsap.to(rightColRef.current, {
+        yPercent: -8,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.5,
+        },
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, [introDone]);
+
+  const handleScrollDown = () => {
+    const next = document.getElementById('about-section');
+    if (!next) return;
+    if (lenis) {
+      lenis.scrollTo(next, { duration: 1.1 });
+    } else {
+      next.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-[100dvh] flex items-center overflow-hidden"
+      aria-label="Introduction"
+      className="editorial-grid-light relative flex min-h-[100svh] flex-col justify-between overflow-x-clip bg-ivory pt-20 text-ink sm:pt-24"
     >
-      {/* Background — subtle code grid + gradient orb */}
-      <div className="absolute inset-0 dev-grid-bg" />
-      <motion.div
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-accent/20 via-teal-500/10 to-emerald-500/5 blur-[150px] pointer-events-none"
-        style={{ y: orbY }}
-      />
-      {/* Scan line effect */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.03]">
-        <motion.div
-          className="absolute left-0 right-0 h-[2px] bg-accent"
-          animate={{ y: ['0vh', '100vh'] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-        />
-      </div>
-      {/* Radial mask */}
+      {/* Oversized Ghost Poster Numeral */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 50% at 50% 50%, transparent, rgb(var(--bg-primary)))',
-        }}
-      />
+        ref={ghostRef}
+        aria-hidden="true"
+        className="text-stroke-ink pointer-events-none absolute -right-8 top-10 select-none font-display text-[48vw] leading-[0.8] opacity-60 sm:text-[38vw] lg:-right-12 lg:top-6 lg:text-[29vw]"
+        style={{ willChange: 'transform' }}
+      >
+        01
+      </div>
 
-      <motion.div style={{ y: textY, opacity }} className="relative w-full">
-        <Container>
-          <StaggerContainer className="max-w-4xl mx-auto" staggerDelay={0.12}>
-            {/* Status badge */}
-            <motion.div variants={staggerItem} className="mb-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-syntax-string/30 bg-syntax-string/5 px-4 py-1.5 font-mono text-xs text-syntax-string">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-syntax-string/60" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-syntax-string" />
-                </span>
-                available for opportunities
+      {/* Main Asymmetric Editorial Composition */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-8 pt-6 sm:px-10 lg:px-14 lg:pt-10">
+        {/* Top Metadata Hairline Row */}
+        <div className="hero-reveal flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-stone sm:text-[11px]">
+          <div className="flex items-center gap-3">
+            <span className="inline-block h-2 w-2 rounded-full bg-vermilion" />
+            <span className="text-ink">PORTFOLIO INDEX — 2026</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span>JUNIOR SOFTWARE DEVELOPER @ KRIHA IT SOLUTIONS</span>
+            <span className="hidden text-ink/30 sm:inline">/</span>
+            <span className="hidden sm:inline">1.5+ YRS EXP</span>
+          </div>
+        </div>
+
+        {/* Center Poster Grid */}
+        <div className="my-auto grid grid-cols-1 gap-10 py-10 lg:grid-cols-12 lg:items-end lg:gap-8 lg:py-6">
+          {/* Left: Oversized Display Name */}
+          <div ref={headlineRef} className="lg:col-span-8" style={{ willChange: 'transform' }}>
+            <div className="hero-reveal mb-4 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-stone">
+              <span>[</span>
+              <span className="min-w-[230px] text-ink">
+                {personalInfo.roles[roleIdx]}
               </span>
-            </motion.div>
+              <span>]</span>
+            </div>
 
-            {/* Terminal window — the centerpiece */}
-            <motion.div variants={staggerItem}>
-              <Terminal
-                title={`santhosh@dev ~ /portfolio`}
-                variant="editor"
-                className="mb-8 shadow-2xl shadow-accent/5"
-              >
-                {/* Command prompt intro */}
-                <div className="mb-4 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="syntax-prompt">$</span>
-                    <span className="text-foreground">cat developer.js</span>
-                  </div>
-                </div>
+            <h1 className="relative flex flex-col">
+              <span className="flex overflow-hidden py-1 font-display text-[21.5vw] uppercase leading-[0.84] tracking-[-0.02em] text-ink sm:text-[18vw] lg:text-[13.2vw] xl:text-[12.2vw]">
+                {nameLetters.map((letter, i) => (
+                  <span
+                    key={`${letter}-${i}`}
+                    className="hero-char inline-block"
+                    style={{ willChange: 'transform' }}
+                  >
+                    {letter}
+                  </span>
+                ))}
+              </span>
 
-                {/* Code object — developer profile */}
-                <div className="space-y-0.5 text-[13px] sm:text-sm">
-                  <div>
-                    <Keyword>const</Keyword> <Variable>developer</Variable>{' '}
-                    <Punct>=</Punct> <Punct>{'{'}</Punct>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>name</Tag>
-                    <Punct>:</Punct> <Str>{`"${personalInfo.name}"`}</Str>
-                    <Punct>,</Punct>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>role</Tag>
-                    <Punct>:</Punct> <Str>{`"${personalInfo.title}"`}</Str>
-                    <Punct>,</Punct>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>location</Tag>
-                    <Punct>:</Punct> <Str>{`"Chennai, India"`}</Str>
-                    <Punct>,</Punct>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>experience</Tag>
-                    <Punct>:</Punct> <Str>{`"1.5+ years"`}</Str>
-                    <Punct>,</Punct>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>stack</Tag>
-                    <Punct>: [</Punct>
-                    <Str>{`"React.js"`}</Str>
-                    <Punct>,</Punct> <Str>{`"Next.js"`}</Str>
-                    <Punct>,</Punct> <Str>{`"React Native"`}</Str>
-                    <Punct>,</Punct> <Str>{`"Material UI"`}</Str>
-                    <Punct>,</Punct> <Str>{`"Tailwind CSS"`}</Str>
-                    <Punct>],</Punct>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>focus</Tag>
-                    <Punct>:</Punct>{' '}
-                    <Str>{`"Building production web & mobile apps"`}</Str>
-                    <Punct>,</Punct>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>deployed</Tag>
-                    <Punct>:</Punct> <Num>6</Num>
-                    <Punct>,</Punct>{' '}
-                    <Comment>{'// production projects shipped'}</Comment>
-                  </div>
-                  <div className="pl-4 sm:pl-6">
-                    <Tag>hireable</Tag>
-                    <Punct>:</Punct>{' '}
-                    <Keyword>true</Keyword>
-                    <Punct>,</Punct>
-                  </div>
-                  <div>
-                    <Punct>{'}'}</Punct>
-                    <Punct>;</Punct>
-                  </div>
-                </div>
-
-                {/* Second command — run action */}
-                <div className="mt-5 pt-4 border-t border-border/50">
-                  <div className="flex items-center gap-2">
-                    <span className="syntax-prompt">$</span>
-                    <span className="text-foreground">
-                      npm run build-career
-                    </span>
-                    <BlinkingCursor />
-                  </div>
-                  <div className="mt-1 text-syntax-string text-xs">
-                    ✓ Ready to ship production code
-                  </div>
-                </div>
-              </Terminal>
-            </motion.div>
-
-            {/* Tagline below terminal */}
-            <motion.div variants={staggerItem} className="mb-6">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
-                <span className="text-foreground">I build </span>
-                <span className="bg-gradient-to-r from-accent via-teal-300 to-emerald-400 bg-clip-text text-transparent">
-                  interfaces
+              <span className="mt-2 flex items-end gap-4 sm:mt-3 sm:gap-6">
+                <span
+                  className="hero-k-block inline-flex items-baseline bg-vermilion px-4 pb-1 pt-2 font-display text-[17vw] uppercase leading-[0.8] text-ivory sm:px-6 sm:text-[13vw] lg:text-[9.5vw]"
+                  style={{ clipPath: 'inset(0% 0% 0% 0%)', willChange: 'clip-path' }}
+                >
+                  K.
                 </span>
-                <span className="text-foreground"> that ship.</span>
-              </h1>
-              <p className="mt-3 text-base sm:text-lg text-text-secondary max-w-2xl font-mono text-[13px] sm:text-sm">
-                <Comment>{'// '}</Comment>
-                {personalInfo.shortBio}
-              </p>
-            </motion.div>
+                <span className="hero-reveal pb-1 font-grotesk text-base font-medium leading-tight tracking-tight text-ink sm:text-2xl lg:max-w-md lg:text-[1.75rem]">
+                  Engineering high-craft{' '}
+                  <span className="underline decoration-vermilion decoration-2 underline-offset-4">
+                    web &amp; mobile
+                  </span>{' '}
+                  products that ship fast and feel deliberate.
+                </span>
+              </span>
+            </h1>
+          </div>
 
-            {/* CTA row */}
-            <motion.div
-              variants={staggerItem}
-              className="flex flex-wrap items-center gap-3 mb-10"
+          {/* Right: Asymmetric Intro Column + Interactive Kinetic Dial */}
+          <div
+            ref={rightColRef}
+            className="flex flex-col justify-between gap-8 lg:col-span-4 lg:border-l lg:border-ink/15 lg:pl-8"
+            style={{ willChange: 'transform' }}
+          >
+            {/* Interactive Kinetic Rotating Seal */}
+            <div
+              ref={dialRef}
+              data-cursor="SCROLL"
+              onClick={handleScrollDown}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === 'Enter' && handleScrollDown()}
+              aria-label="Scroll to explore portfolio"
+              className="relative hidden h-40 w-40 cursor-pointer items-center justify-center self-end lg:flex xl:h-44 xl:w-44"
+              style={{ willChange: 'transform' }}
             >
-              <Magnetic>
-                <Button href="/projects" icon={ArrowRight} size="lg">
-                  View Projects
-                </Button>
-              </Magnetic>
-              <Magnetic>
-                <Button
-                  href={personalInfo.resumeUrl}
-                  variant="secondary"
-                  icon={Download}
-                  size="lg"
-                  external
-                >
-                  Resume.pdf
-                </Button>
-              </Magnetic>
-
-              {/* Copy email pill */}
-              <button
-                onClick={copyEmail}
-                className="group flex items-center gap-2 rounded-full border border-border bg-bg-secondary/60 px-4 py-2 font-mono text-xs text-text-secondary hover:border-accent/40 hover:text-accent transition-all duration-300"
+              <svg
+                viewBox="0 0 200 200"
+                className="h-full w-full animate-spin-slow text-ink"
               >
-                {copied ? (
-                  <Check className="w-3.5 h-3.5 text-syntax-string" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                {copied ? 'Copied!' : personalInfo.email}
-              </button>
-            </motion.div>
-
-            {/* Stats row */}
-            <motion.div
-              variants={staggerItem}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-3"
-            >
-              {personalInfo.stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="group rounded-lg border border-border/60 bg-bg-secondary/30 p-3 hover:border-accent/40 hover:bg-bg-secondary/60 transition-all duration-300"
+                <defs>
+                  <path
+                    id="heroDialPath"
+                    d="M 100, 100 m -74, 0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0"
+                  />
+                </defs>
+                <text
+                  fill="currentColor"
+                  fontSize="12.5"
+                  fontWeight="600"
+                  letterSpacing="3.4"
+                  className="font-mono uppercase"
                 >
-                  <div className="font-mono text-lg sm:text-xl font-bold text-accent">
-                    {/\d/.test(stat.value) ? (
-                      <AnimatedCounter value={stat.value} />
-                    ) : (
-                      stat.value
-                    )}
-                  </div>
-                  <div className="font-mono text-[10px] sm:text-xs text-text-secondary uppercase tracking-wider mt-0.5">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          </StaggerContainer>
-        </Container>
-      </motion.div>
+                  <textPath href="#heroDialPath">
+                    REACT • NEXT.JS • REACT NATIVE • UI CRAFT •
+                  </textPath>
+                </text>
+              </svg>
+              <div className="absolute flex h-14 w-14 items-center justify-center rounded-full border border-ink/20 bg-ivory text-vermilion transition-transform duration-300 hover:scale-110">
+                <ArrowDownRight className="h-6 w-6" />
+              </div>
+            </div>
+
+            <div className="hero-reveal space-y-5">
+              <p className="max-w-sm text-sm leading-relaxed text-stone sm:text-[15px]">
+                Building multi-role production platforms across{' '}
+                <span className="font-medium text-ink">
+                  logistics, ERP, and e-commerce
+                </span>{' '}
+                using React.js, Next.js, React Native, and Redux Toolkit.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Magnetic strength={0.25}>
+                  <Link
+                    href="/projects"
+                    data-cursor="WORK"
+                    className="group inline-flex items-center gap-3 bg-ink px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ivory transition-colors duration-300 hover:bg-vermilion"
+                  >
+                    <span>Explore Work</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </Link>
+                </Magnetic>
+                <Magnetic strength={0.22}>
+                  <Link
+                    href="/contact"
+                    data-cursor="TALK"
+                    className="inline-flex items-center gap-2 border border-ink/30 px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ivory"
+                  >
+                    <span>Get In Touch</span>
+                  </Link>
+                </Magnetic>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Anchor Strip */}
+        <div
+          ref={bottomStripRef}
+          className="hero-reveal flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 pt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-stone sm:text-[11px]"
+        >
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <span className="text-ink">REACT.JS</span>
+            <span>/</span>
+            <span className="text-ink">NEXT.JS</span>
+            <span>/</span>
+            <span className="text-ink">REACT NATIVE (EXPO &amp; CLI)</span>
+            <span className="hidden md:inline">/</span>
+            <span className="hidden text-ink md:inline">REDUX TOOLKIT</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            data-cursor="SCROLL"
+            className="group inline-flex items-center gap-2 text-ink transition-colors hover:text-vermilion"
+          >
+            <span>SCROLL TO EXPLORE</span>
+            <ArrowDownRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
-
-export default Hero;

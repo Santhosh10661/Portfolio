@@ -1,139 +1,130 @@
 import Link from 'next/link';
-import { ArrowLeft, Github, Calendar, ShieldCheck, Layers, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
-import { Container } from '@/components/ui/Container';
-import { Button } from '@/components/ui/Button';
 import { projects } from '@/data/projects';
-import { ProjectMockup } from '@/components/ui/ProjectMockup';
+import { EditorialProjectVisual } from '@/components/ui/EditorialProjectVisual';
+import { ContactCTA } from '@/components/sections/ContactCTA';
+import { Magnetic } from '@/components/core/Magnetic';
 
-export default function ProjectDetailPage({ project }) {
+export default function ProjectDetailPage({ project, nextProject }) {
   if (!project) return null;
 
   return (
     <Layout
-      title={`${project.title} | Enterprise Case Study | Santhosh K`}
+      title={`${project.title} — Case Study | Santhosh K`}
       description={project.summary}
     >
-      <article className="py-12 sm:py-24 dev-grid-bg">
-        <Container>
-          {/* Back Navigation */}
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 text-xs font-mono text-text-secondary hover:text-accent transition-colors mb-10 group"
-          >
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            <span>$ cd ../all-repositories</span>
-          </Link>
-
-          {/* Header */}
-          <div className="max-w-4xl mb-12 font-mono">
-            <div className="flex flex-wrap items-center gap-2.5 mb-4 text-xs">
-              <span className="rounded bg-syntax-string/15 text-syntax-string border border-syntax-string/30 px-2.5 py-0.5 font-semibold">
-                {project.tier}
-              </span>
-              <span className="text-syntax-comment">&middot;</span>
-              <span className="text-text-secondary">
-                scope: &quot;{project.category}&quot;
-              </span>
-              <span className="text-syntax-comment">&middot;</span>
-              <span className="text-text-secondary flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-accent" />
-                {project.timeline}
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground mb-3 font-mono">
-              {project.title}
-            </h1>
-            <p className="text-xs font-mono text-syntax-function mb-2">
-              repo: kriha/{project.slug}
-            </p>
-            <p className="text-base sm:text-lg text-text-secondary leading-relaxed font-sans">
-              {project.tagline}
-            </p>
+      <article className="editorial-grid-light bg-ivory pt-28 text-ink sm:pt-36">
+        <div className="mx-auto max-w-[1600px] px-6 pb-24 sm:px-10 lg:px-14">
+          {/* Back link */}
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+            <Link
+              href="/projects"
+              data-cursor="BACK"
+              className="group inline-flex items-center gap-2 text-ink transition-colors hover:text-vermilion"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
+              <span>All Projects</span>
+            </Link>
+            <span>
+              {project.tier} · {project.timeline}
+            </span>
           </div>
 
-          {/* Quick Meta Stats Bar — Environment Config Look */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 sm:p-6 rounded-xl bg-bg-secondary border border-border/90 mb-14 font-mono text-xs shadow-xl">
-            <div>
-              <span className="text-[11px] text-syntax-comment block mb-1">{'// Role'}</span>
-              <span className="font-semibold text-foreground text-sm">{project.role}</span>
+          {/* Title Spread */}
+          <header className="mb-14">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-vermilion">
+              {project.category}
+            </p>
+            <h1 className="mt-3 max-w-5xl font-display text-[12vw] uppercase leading-[0.88] tracking-[-0.02em] text-ink sm:text-[8.5vw] lg:text-[6.2vw]">
+              {project.title}
+            </h1>
+            <p className="mt-6 max-w-3xl font-grotesk text-lg font-medium text-ink/75 sm:text-2xl">
+              {project.tagline}
+            </p>
+          </header>
+
+          {/* Architectural Meta Strip */}
+          <div className="mb-14 grid grid-cols-2 border-y border-ink/15 lg:grid-cols-4">
+            <div className="py-5 pr-4">
+              <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-stone">
+                ROLE
+              </span>
+              <span className="mt-1 block font-grotesk text-sm font-bold text-ink">
+                {project.role}
+              </span>
             </div>
-            <div>
-              <span className="text-[11px] text-syntax-comment block mb-1">{'// Deployment'}</span>
-              <span className="font-semibold text-emerald-400 flex items-center gap-1 text-sm">
-                <ShieldCheck className="w-4 h-4" />
+            <div className="border-l border-ink/15 py-5 pl-4 pr-4">
+              <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-stone">
+                DOMAIN
+              </span>
+              <span className="mt-1 block font-grotesk text-sm font-bold text-ink">
+                {project.client || 'Independent'}
+              </span>
+            </div>
+            <div className="border-t border-ink/15 py-5 pr-4 lg:border-l lg:border-t-0 lg:pl-4">
+              <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-stone">
+                STATUS
+              </span>
+              <span className="mt-1 block font-grotesk text-sm font-bold text-vermilion">
                 {project.deploymentStatus}
               </span>
             </div>
-            <div>
-              <span className="text-[11px] text-syntax-comment block mb-1">{'// Client SLA'}</span>
-              <span className="font-semibold text-foreground text-sm">{project.client || 'Enterprise'}</span>
-            </div>
-            <div>
-              <span className="text-[11px] text-syntax-comment block mb-1">{'// Source'}</span>
+            <div className="border-l border-t border-ink/15 py-5 pl-4 lg:border-t-0">
+              <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-stone">
+                SOURCE
+              </span>
               {project.repoUrl ? (
                 <a
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-accent hover:underline font-bold text-sm"
+                  className="mt-1 inline-flex items-center gap-1.5 font-grotesk text-sm font-bold text-ink hover:text-vermilion"
                 >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>github.com</span>
+                  <Github className="h-3.5 w-3.5" />
+                  <span>GitHub Repo</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               ) : (
-                <span className="text-text-secondary">
+                <span className="mt-1 block font-grotesk text-sm font-bold text-stone">
                   Proprietary (Private)
                 </span>
               )}
             </div>
           </div>
 
-          {/* Interactive Live Mockup Feature */}
+          {/* Interactive Role Specimen */}
           <div className="mb-20">
-            <div className="mb-4 flex items-center justify-between font-mono text-xs">
-              <span className="text-accent flex items-center gap-2 font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                Interactive System Dashboard &amp; Role Simulator
-              </span>
-              <span className="text-text-secondary hidden sm:inline-block">
-                {'// Click tabs to preview discrete user tiers'}
-              </span>
-            </div>
-            <ProjectMockup slug={project.slug} />
+            <EditorialProjectVisual slug={project.slug} dark />
           </div>
 
-          {/* Case Study Content Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-20">
-            {/* Story & Problem-Solution */}
-            <div className="lg:col-span-8 space-y-10">
+          {/* Case Study Body */}
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
+            <div className="space-y-14 lg:col-span-8">
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 font-mono">
-                  System Architecture &amp; Specification
+                <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-vermilion">
+                  01 / OVERVIEW
                 </h2>
-                <p className="text-sm sm:text-base text-text-secondary leading-relaxed font-sans">
+                <p className="mt-4 text-base leading-[1.8] text-ink/80 sm:text-lg">
                   {project.description}
                 </p>
               </div>
 
-              {/* Multi-Tier Architecture Blocks */}
               {project.architecture && (
                 <div>
-                  <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2 font-mono">
-                    <Layers className="w-4 h-4 text-accent" />
-                    <span>Multi-Panel Architectural Breakdown</span>
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono">
+                  <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-vermilion">
+                    02 / ARCHITECTURE BREAKDOWN
+                  </h2>
+                  <div className="mt-6 grid grid-cols-1 divide-y divide-ink/15 border border-ink/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                     {project.architecture.map((arch) => (
-                      <div key={arch.name} className="p-4 rounded-lg bg-bg-secondary border border-border/80 shadow-md">
-                        <span className="text-xs font-bold text-accent block mb-1">
-                          {arch.name}
-                        </span>
-                        <span className="text-[10px] text-syntax-function block mb-2">
+                      <div key={arch.name} className="bg-paper p-6">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion">
                           {arch.tech}
                         </span>
-                        <p className="text-xs text-text-secondary leading-relaxed font-sans">
+                        <h3 className="mt-2 font-grotesk text-lg font-bold text-ink">
+                          {arch.name}
+                        </h3>
+                        <p className="mt-2 text-xs leading-relaxed text-ink/75 sm:text-sm">
                           {arch.desc}
                         </p>
                       </div>
@@ -142,85 +133,116 @@ export default function ProjectDetailPage({ project }) {
                 </div>
               )}
 
-              {/* Engineering Highlights */}
               <div>
-                <h3 className="text-lg font-bold text-foreground mb-3 font-mono">
-                  Key Technical Achievements
-                </h3>
-                <div className="space-y-2.5 font-mono">
-                  {project.highlights.map((highlight, index) => (
-                    <div key={index} className="flex items-start gap-2.5 p-3.5 rounded-lg bg-bg-secondary border border-border text-xs text-text-secondary">
-                      <span className="text-syntax-string font-bold shrink-0 mt-0.5">+</span>
-                      <span className="leading-relaxed font-sans text-sm">{highlight}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Sidebar Specifications */}
-            <div className="lg:col-span-4 font-mono">
-              <div className="rounded-xl border border-border/90 bg-bg-secondary p-5 sm:p-6 space-y-6 sticky top-28 shadow-xl">
-                <div className="flex items-center justify-between pb-3 border-b border-border text-xs text-syntax-comment">
-                  <span>metrics.spec.ts</span>
-                  <span className="text-syntax-string">PASS</span>
-                </div>
-                <div className="space-y-3.5">
-                  {project.metrics.map((m) => (
-                    <div key={m.label} className="flex items-center justify-between text-xs pb-2 border-b border-border/40">
-                      <span className="text-text-secondary">&quot;{m.label}&quot;:</span>
-                      <span className="font-bold text-accent">{m.value}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="pt-2">
-                  <h4 className="text-xs text-syntax-comment mb-2.5">
-                    {'// Stack & Dependencies'}
-                  </h4>
-                  <div className="flex flex-wrap gap-1">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2 py-0.5 rounded bg-bg-tertiary border border-border text-text-secondary text-[11px]"
-                      >
-                        #{tag}
+                <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-vermilion">
+                  03 / CONTRIBUTIONS &amp; HIGHLIGHTS
+                </h2>
+                <ul className="mt-6 divide-y divide-ink/15 border-y border-ink/15">
+                  {project.highlights.map((h, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-5 py-4 text-sm leading-relaxed text-ink/85 sm:text-base"
+                    >
+                      <span className="font-mono text-xs text-vermilion">
+                        0{i + 1}
                       </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-border">
-                  <Button href="/contact" size="sm" className="w-full text-xs">
-                    $ ./discuss-architecture.sh
-                  </Button>
-                </div>
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
+
+            {/* Sticky Spec Sidebar */}
+            <aside className="lg:col-span-4">
+              <div className="sticky top-28 border border-ink/20 bg-paper p-7">
+                <p className="border-b border-ink/15 pb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+                  KEY METRICS
+                </p>
+                <div className="divide-y divide-ink/15">
+                  {project.metrics.map((m) => (
+                    <div
+                      key={m.label}
+                      className="flex items-baseline justify-between gap-4 py-4"
+                    >
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+                        {m.label}
+                      </span>
+                      <span className="font-display text-2xl uppercase text-vermilion">
+                        {m.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 border-t border-ink/15 pt-5">
+                  <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+                    STACK
+                  </p>
+                  <p className="font-mono text-[11px] leading-relaxed text-ink">
+                    {project.tags.join(' / ')}
+                  </p>
+                </div>
+
+                <div className="mt-8">
+                  <Magnetic strength={0.2} className="w-full">
+                    <Link
+                      href="/contact"
+                      className="flex w-full items-center justify-center gap-2 bg-ink px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ivory transition-colors hover:bg-vermilion"
+                    >
+                      <span>Discuss This Architecture</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </Magnetic>
+                </div>
+              </div>
+            </aside>
           </div>
-        </Container>
+
+          {/* Next Project Bridge */}
+          {nextProject && (
+            <div className="mt-24 border-t border-ink/20 pt-12">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-stone">
+                NEXT CASE STUDY
+              </p>
+              <Link
+                href={`/projects/${nextProject.slug}`}
+                data-cursor="NEXT"
+                className="group mt-3 flex flex-wrap items-center justify-between gap-6"
+              >
+                <span className="font-display text-4xl uppercase leading-none text-ink transition-colors group-hover:text-vermilion sm:text-6xl lg:text-7xl">
+                  {nextProject.title}
+                </span>
+                <span className="inline-flex h-16 w-16 items-center justify-center border border-ink text-ink transition-all duration-300 group-hover:bg-vermilion group-hover:border-vermilion group-hover:text-ivory">
+                  <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            </div>
+          )}
+        </div>
       </article>
+      <ContactCTA />
     </Layout>
   );
 }
 
 export async function getStaticPaths() {
-  const paths = projects.map((p) => ({
-    params: { slug: p.slug },
-  }));
-
   return {
-    paths,
+    paths: projects.map((p) => ({ params: { slug: p.slug } })),
     fallback: false,
   };
 }
 
 export async function getStaticProps({ params }) {
-  const project = projects.find((p) => p.slug === params.slug);
+  const idx = projects.findIndex((p) => p.slug === params.slug);
+  const project = idx >= 0 ? projects[idx] : null;
+  const nextProject =
+    idx >= 0 ? projects[(idx + 1) % projects.length] : null;
 
   return {
     props: {
-      project: project || null,
+      project,
+      nextProject,
     },
   };
 }

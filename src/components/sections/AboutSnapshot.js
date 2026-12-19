@@ -1,145 +1,256 @@
-import { FileCode2, Terminal as TerminalIcon, GitBranch, ArrowRight } from 'lucide-react';
-import { Container } from '@/components/ui/Container';
-import { SectionHeading } from '@/components/ui/SectionHeading';
-import { Button } from '@/components/ui/Button';
-import { FadeIn, SpotlightCard, ParallaxLayer } from '@/components/ui/Motion';
-import { Keyword, Str, Variable, Num, Comment, Punct, Tag } from '@/components/ui/Terminal';
+import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, ArrowDownToLine } from 'lucide-react';
 import { personalInfo } from '@/data/personal';
+import { Magnetic } from '@/components/core/Magnetic';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+const manifestoWords = [
+  { text: 'I', accent: false },
+  { text: 'turn', accent: false },
+  { text: 'complex', accent: false },
+  { text: 'multi-role', accent: true },
+  { text: 'product', accent: false },
+  { text: 'workflows', accent: false },
+  { text: 'into', accent: false },
+  { text: 'sharp,', accent: false },
+  { text: 'reliable', accent: true },
+  { text: 'web', accent: false },
+  { text: '&', accent: false },
+  { text: 'mobile', accent: true },
+  { text: 'interfaces', accent: false },
+  { text: '—', accent: false },
+  { text: 'engineered', accent: false },
+  { text: 'to', accent: false },
+  { text: 'perform', accent: false },
+  { text: 'in', accent: false },
+  { text: 'production.', accent: true },
+];
 
 export function AboutSnapshot() {
+  const sectionRef = useRef(null);
+  const manifestoRef = useRef(null);
+  const visualRef = useRef(null);
+  const statsRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      // Scroll-scrubbed word-by-word ink illumination
+      const words = manifestoRef.current?.querySelectorAll('.manifesto-word');
+      if (words?.length) {
+        gsap.fromTo(
+          words,
+          { opacity: 0.22 },
+          {
+            opacity: 1,
+            stagger: 0.08,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: manifestoRef.current,
+              start: 'top 82%',
+              end: 'bottom 45%',
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+
+      // Clip-path visual plate reveal
+      if (visualRef.current) {
+        gsap.fromTo(
+          visualRef.current,
+          { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.04 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            scale: 1,
+            duration: 1.1,
+            ease: 'expo.out',
+            scrollTrigger: {
+              trigger: visualRef.current,
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // Staggered architectural stats reveal
+      const statItems = statsRef.current?.querySelectorAll('.stat-cell');
+      if (statItems?.length) {
+        gsap.fromTo(
+          statItems,
+          { opacity: 0, y: 32 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: statsRef.current,
+              start: 'top 85%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="py-20 sm:py-32 bg-bg-secondary/30 border-y border-border relative overflow-hidden dev-grid-bg">
-      {/* Subtle parallax ambient background glow */}
-      <ParallaxLayer range={[-60, 60]} className="absolute -right-20 top-1/3 -z-10 w-96 h-96 bg-accent/10 blur-[130px] rounded-full pointer-events-none" />
+    <section
+      id="about-section"
+      ref={sectionRef}
+      aria-label="About"
+      className="editorial-grid-dark relative overflow-x-clip bg-ink py-24 text-ivory sm:py-32 lg:py-40"
+    >
+      {/* Top Section Index Strip */}
+      <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
+        <div className="mb-12 flex flex-wrap items-center justify-between gap-4 border-b border-ivory/15 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone-light sm:mb-16 sm:text-[11px]">
+          <span className="text-vermilion">02 / PROFILE &amp; APPROACH</span>
+          <span>BASED IN CHENNAI, TAMIL NADU — INDIA</span>
+        </div>
 
-      <Container>
-        <FadeIn direction="up">
-          <SectionHeading
-            badge="cat profile.json"
-            title="Translating business logic into performant interfaces."
-            description="Specializing in frontend state architecture, REST integration contracts, and high-concurrency enterprise interfaces across web and mobile."
-          />
-        </FadeIn>
+        {/* Scroll-Scrubbed Editorial Manifesto */}
+        <div ref={manifestoRef} className="mb-20 max-w-6xl lg:mb-28">
+          <p className="font-grotesk text-3xl font-semibold leading-[1.12] tracking-[-0.025em] sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
+            {manifestoWords.map((w, i) => (
+              <span
+                key={`${w.text}-${i}`}
+                className={`manifesto-word mr-[0.28em] inline-block ${
+                  w.accent ? 'text-vermilion' : 'text-ivory'
+                }`}
+              >
+                {w.text}
+              </span>
+            ))}
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Developer File Inspector Card */}
-          <div className="lg:col-span-5 flex">
-            <FadeIn direction="right" delay={0.15} className="w-full flex">
-              <SpotlightCard className="w-full p-0 border border-border/90 shadow-2xl overflow-hidden flex flex-col justify-between">
-                {/* Editor File Tab Header */}
-                <div className="flex items-center justify-between px-4 py-2.5 bg-bg-tertiary border-b border-border text-xs font-mono">
-                  <div className="flex items-center gap-2 text-foreground">
-                    <FileCode2 className="w-3.5 h-3.5 text-accent" />
-                    <span>developer.config.ts</span>
-                  </div>
-                  <span className="flex items-center gap-1.5 text-text-secondary text-[11px]">
-                    <GitBranch className="w-3 h-3 text-syntax-string" />
-                    main
+        {/* Asymmetric Editorial Magazine Spread */}
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
+          {/* Left: Architectural Identity Plate (Clip-Path Reveal) */}
+          <div className="lg:col-span-5">
+            <div
+              ref={visualRef}
+              className="relative overflow-hidden border border-ivory/15 bg-ink-soft p-7 sm:p-10"
+              style={{ clipPath: 'inset(0% 0% 0% 0%)', willChange: 'clip-path, transform' }}
+            >
+              <div className="flex items-start justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-stone-light">
+                <span>IDENTITY / PLATE</span>
+                <span className="text-volt">● ACTIVE</span>
+              </div>
+
+              <div className="my-10 flex items-center justify-center sm:my-14">
+                <div className="relative flex h-48 w-48 items-center justify-center border border-ivory/20 sm:h-56 sm:w-56">
+                  <div className="absolute -left-2 -top-2 h-4 w-4 border-l-2 border-t-2 border-vermilion" />
+                  <div className="absolute -bottom-2 -right-2 h-4 w-4 border-b-2 border-r-2 border-vermilion" />
+                  <span className="font-display text-8xl leading-none text-ivory sm:text-9xl">
+                    S<span className="text-vermilion">K</span>
                   </span>
                 </div>
+              </div>
 
-                {/* Code Body */}
-                <div className="p-5 font-mono text-xs sm:text-[13px] leading-relaxed space-y-1">
-                  <div>
-                    <Keyword>export const</Keyword> <Variable>config</Variable> <Punct>=</Punct> <Punct>{'{'}</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>developer</Tag><Punct>:</Punct> <Str>&quot;{personalInfo.name}&quot;</Str><Punct>,</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>title</Tag><Punct>:</Punct> <Str>&quot;{personalInfo.title}&quot;</Str><Punct>,</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>company</Tag><Punct>:</Punct> <Str>&quot;Kriha IT Solutions&quot;</Str><Punct>,</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>location</Tag><Punct>:</Punct> <Str>&quot;Chennai, TN, India&quot;</Str><Punct>,</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>degree</Tag><Punct>:</Punct> <Str>&quot;MCA (Computer Applications)&quot;</Str><Punct>,</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>workflow</Tag><Punct>:</Punct> <Punct>[</Punct>
-                    <Str>&quot;React.js&quot;</Str><Punct>,</Punct> <Str>&quot;Next.js&quot;</Str><Punct>,</Punct> <Str>&quot;React Native&quot;</Str>
-                    <Punct>],</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>stateManagement</Tag><Punct>:</Punct> <Punct>[</Punct>
-                    <Str>&quot;Redux Toolkit&quot;</Str><Punct>,</Punct> <Str>&quot;Context API&quot;</Str>
-                    <Punct>],</Punct>
-                  </div>
-                  <div className="pl-4">
-                    <Tag>uptime</Tag><Punct>:</Punct> <Num>100</Num><Punct>,</Punct> <Comment>{'// Production deployments'}</Comment>
-                  </div>
-                  <div>
-                    <Punct>{'}'};</Punct>
-                  </div>
+              <div className="space-y-2 border-t border-ivory/15 pt-5 font-mono text-[11px] uppercase tracking-[0.14em]">
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-light">ROLE</span>
+                  <span className="text-right text-ivory">Junior Software Developer</span>
                 </div>
-
-                {/* Status Bar */}
-                <div className="px-4 py-2 bg-bg-tertiary/70 border-t border-border flex items-center justify-between text-[11px] font-mono text-text-secondary">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-syntax-string" />
-                    <span>status: production_ready</span>
-                  </div>
-                  <span>UTF-8</span>
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-light">COMPANY</span>
+                  <span className="text-right text-ivory">Kriha IT Solutions</span>
                 </div>
-              </SpotlightCard>
-            </FadeIn>
-          </div>
-
-          {/* README.md Preview */}
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <FadeIn direction="left" delay={0.2} className="h-full flex flex-col justify-between">
-              <div className="rounded-xl border border-border bg-background/80 p-6 sm:p-7 shadow-xl">
-                {/* Markdown Header Bar */}
-                <div className="flex items-center justify-between pb-4 mb-5 border-b border-border/80 font-mono text-xs text-text-secondary">
-                  <div className="flex items-center gap-2">
-                    <TerminalIcon className="w-4 h-4 text-accent" />
-                    <span className="text-foreground font-semibold">README.md</span>
-                  </div>
-                  <span className="text-syntax-comment">{'// Rendered Markdown'}</span>
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-light">DEGREE</span>
+                  <span className="text-right text-ivory">MCA · 2023 (70%)</span>
                 </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-1 rounded bg-syntax-string/10 border border-syntax-string/30 text-syntax-string font-mono text-xs">
-                      v1.5.0-stable
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-syntax-function/10 border border-syntax-function/30 text-syntax-function font-mono text-xs">
-                      React 18 &middot; Next.js 14 &middot; React Native CLI
-                    </span>
-                  </div>
-
-                  <h3 className="text-xl sm:text-2xl font-bold text-foreground">
-                    Frontend engineer focused on scalable architectures &amp; real-world systems.
-                  </h3>
-
-                  <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
-                    At <strong className="text-foreground">Kriha IT Solutions</strong>, I build cross-platform frontend solutions across web portals and mobile clients. My core focus is delivering stable, high-performance interfaces backed by modular UI architecture, typed data contracts, and strict state predictability.
-                  </p>
-
-                  <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
-                    Rather than starter templates, my portfolio focuses on complex enterprise systems:
-                    a <span className="text-foreground font-medium">Multi-Role Logistics Platform</span> (3 web admin panels + 2 mobile apps),{' '}
-                    a <span className="text-foreground font-medium">School &amp; College Management ERP</span> (web modules + Expo app + social feed),{' '}
-                    and an <span className="text-foreground font-medium">Agriculture E-Commerce Platform</span> (Next.js storefront + inventory admin panel).
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-5 border-t border-border flex flex-wrap items-center gap-3">
-                  <Button href="/about" icon={ArrowRight}>
-                    Read Full Story
-                  </Button>
-                  <Button href="/projects" variant="outline">
-                    Explore Repos &amp; Architectures
-                  </Button>
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-light">BASE</span>
+                  <span className="text-right text-ivory">Chennai, India</span>
                 </div>
               </div>
-            </FadeIn>
+            </div>
+          </div>
+
+          {/* Right: Editorial Biography + Actions */}
+          <div className="flex flex-col justify-between gap-10 lg:col-span-7 lg:pl-4">
+            <div className="space-y-6 text-base leading-[1.7] text-ivory/80 sm:text-lg">
+              <p>
+                {personalInfo.bio}
+              </p>
+              <p className="text-stone-light">
+                At <span className="font-medium text-ivory">Kriha IT Solutions</span>,
+                I progressed from Frontend Intern to Software Developer Trainee
+                and now Junior Software Developer — shipping across logistics
+                freight systems, academic ERP suites, and commercial Next.js
+                storefronts alongside backend and QA teams.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Magnetic strength={0.22}>
+                <Link
+                  href="/about"
+                  data-cursor="READ"
+                  className="group inline-flex items-center gap-3 bg-ivory px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink transition-colors duration-300 hover:bg-vermilion hover:text-ivory"
+                >
+                  <span>Full Story &amp; Education</span>
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </Link>
+              </Magnetic>
+
+              <Magnetic strength={0.22}>
+                <a
+                  href={personalInfo.resumeUrl}
+                  download="Santhosh_K_Resume.pdf"
+                  data-cursor="CV"
+                  className="inline-flex items-center gap-2.5 border border-ivory/25 px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ivory transition-colors duration-300 hover:border-vermilion hover:text-vermilion"
+                >
+                  <ArrowDownToLine className="h-4 w-4" />
+                  <span>Resume PDF</span>
+                </a>
+              </Magnetic>
+            </div>
           </div>
         </div>
-      </Container>
+
+        {/* Hairline Architectural Statistics Strip (Real Data Only) */}
+        <div
+          ref={statsRef}
+          className="mt-20 grid grid-cols-2 border-y border-ivory/15 lg:mt-28 lg:grid-cols-4"
+        >
+          {personalInfo.stats.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className={`stat-cell px-4 py-8 sm:px-6 sm:py-10 ${
+                idx % 2 === 1 ? 'border-l border-ivory/15' : ''
+              } ${idx >= 2 ? 'border-t border-ivory/15 lg:border-t-0' : ''} ${
+                idx === 2 ? 'lg:border-l lg:border-ivory/15' : ''
+              }`}
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone-light">
+                0{idx + 1} / {stat.label}
+              </span>
+              <p className="mt-3 font-display text-4xl uppercase leading-none text-ivory sm:text-5xl xl:text-6xl">
+                {stat.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

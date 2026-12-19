@@ -1,59 +1,50 @@
-import { Home, ArrowLeft, AlertTriangle } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
-import { Container } from '@/components/ui/Container';
-import { Button } from '@/components/ui/Button';
-import { Terminal, Comment } from '@/components/ui/Terminal';
+import { Magnetic } from '@/components/core/Magnetic';
 
 export default function Custom404() {
   return (
     <Layout
-      title="404: Route Not Found | Santhosh K"
-      description="The requested route does not exist in the routing table."
+      title="404 — Page Not Found | Santhosh K"
+      description="The requested page could not be found."
+      darkHero
     >
-      <div className="min-h-[75vh] flex items-center justify-center py-20 dev-grid-bg">
-        <Container>
-          <div className="max-w-xl mx-auto">
-            <Terminal
-              title="error: 404_PAGE_NOT_FOUND (exit code 1)"
-              className="shadow-2xl border-syntax-variable/40"
-            >
-              <div className="space-y-4 font-mono text-xs sm:text-sm">
-                <div className="flex items-center gap-2 text-syntax-variable font-bold">
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>Uncaught RouteError: 404 (Resource Not Found)</span>
-                </div>
+      <section className="editorial-grid-dark flex min-h-[85svh] items-center bg-ink px-6 py-28 text-ivory sm:px-10 lg:px-14">
+        <div className="mx-auto w-full max-w-[1600px]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-vermilion">
+            ERROR / ROUTE NOT FOUND
+          </p>
+          <h1 className="mt-4 font-display text-[36vw] uppercase leading-[0.8] text-ivory sm:text-[26vw] lg:text-[18vw]">
+            4<span className="text-vermilion">0</span>4
+          </h1>
+          <p className="mt-6 max-w-md font-grotesk text-lg text-stone-light sm:text-xl">
+            This page doesn&apos;t exist in the current index. Head back to the
+            opening screen or browse my selected work.
+          </p>
 
-                <div className="p-3.5 rounded bg-bg-tertiary/70 border border-border text-[11px] sm:text-xs text-text-secondary space-y-1">
-                  <div>
-                    <span className="text-syntax-comment">at</span> <span className="text-syntax-function">Router.resolve</span> (<span className="text-syntax-string">/src/pages/[...route].tsx:404:12</span>)
-                  </div>
-                  <div>
-                    <span className="text-syntax-comment">at</span> <span className="text-syntax-function">ServerResponse.dispatch</span> (<span className="text-syntax-string">/node_modules/next/server.js:88:5</span>)
-                  </div>
-                  <div>
-                    <span className="text-syntax-comment">at</span> <span className="text-syntax-function">async handleRequest</span> (<span className="text-syntax-string">/node_modules/next/handler.js:142:9</span>)
-                  </div>
-                </div>
-
-                <div className="text-text-secondary text-xs leading-relaxed">
-                  <Comment>{'// The requested route does not exist in this deployment.'}</Comment>
-                  <br />
-                  <span className="text-foreground">Please choose a valid recovery destination:</span>
-                </div>
-
-                <div className="pt-3 border-t border-border flex flex-wrap items-center gap-3">
-                  <Button href="/" icon={Home} size="sm">
-                    $ cd /home
-                  </Button>
-                  <Button href="/projects" variant="secondary" icon={ArrowLeft} size="sm">
-                    $ ls /projects
-                  </Button>
-                </div>
-              </div>
-            </Terminal>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Magnetic strength={0.22}>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 bg-vermilion px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:bg-ivory hover:text-ink"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back Home</span>
+              </Link>
+            </Magnetic>
+            <Magnetic strength={0.22}>
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 border border-ivory/30 px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ivory transition-colors hover:bg-ivory hover:text-ink"
+              >
+                <span>View Work</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </Magnetic>
           </div>
-        </Container>
-      </div>
+        </div>
+      </section>
     </Layout>
   );
 }

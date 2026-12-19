@@ -1,141 +1,263 @@
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, ArrowRight, ShieldCheck, GitBranch, FolderGit2 } from 'lucide-react';
-import { Container } from '@/components/ui/Container';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Github, ArrowRight } from 'lucide-react';
 import { projects } from '@/data/projects';
-import { FadeIn, SpotlightCard } from '@/components/ui/Motion';
-import { ProjectMockup } from '@/components/ui/ProjectMockup';
+import { EditorialProjectVisual } from '@/components/ui/EditorialProjectVisual';
+import { Magnetic } from '@/components/core/Magnetic';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export function FeaturedProjects() {
-  const featured = projects.filter((p) => p.featured);
+  const sectionRef = useRef(null);
+  const trackWrapperRef = useRef(null);
+  const trackRef = useRef(null);
+  const progressRef = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    const wrapper = trackWrapperRef.current;
+    if (!section || !track || !wrapper) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px)', () => {
+      const getScrollAmount = () => -(track.scrollWidth - wrapper.offsetWidth);
+
+      const tween = gsap.to(track, {
+        x: getScrollAmount,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: wrapper,
+          start: 'top top',
+          end: () => `+=${Math.max(track.scrollWidth - wrapper.offsetWidth, 800)}`,
+          pin: true,
+          scrub: 0.75,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (progressRef.current) {
+              progressRef.current.style.transform = `scaleX(${self.progress})`;
+            }
+            const nextIdx = Math.min(
+              projects.length - 1,
+              Math.floor(self.progress * projects.length)
+            );
+            setActiveIdx(nextIdx);
+          },
+        },
+      });
+
+      return () => {
+        tween.kill();
+      };
+    });
+
+    mm.add('(max-width: 1023px)', () => {
+      const panels = section.querySelectorAll('.project-panel');
+      panels.forEach((panel) => {
+        gsap.fromTo(
+          panel,
+          { opacity: 0, y: 36 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: panel,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
 
   return (
-    <section className="py-20 sm:py-32 relative dev-grid-bg">
-      <Container>
-        <FadeIn direction="up">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-14 sm:mb-18 gap-6">
-            <div className="max-w-2xl">
-              <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-syntax-function/30 bg-syntax-function/10 px-3.5 py-1 font-mono text-xs font-semibold text-syntax-function shadow-sm">
-                <FolderGit2 className="w-3.5 h-3.5" />
-                ls -la ~/production-repositories
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
-                Production Enterprise Platforms
-              </h2>
-              <p className="mt-3 text-base text-text-secondary leading-relaxed font-mono text-xs sm:text-sm">
-                {'// Multi-panel web ecosystems, logistics routing engines, and cross-platform mobile apps deployed to active users.'}
-              </p>
-            </div>
-            <Button href="/projects" variant="outline" icon={ArrowRight}>
-              All Repositories ({projects.length})
-            </Button>
-          </div>
-        </FadeIn>
-
-        <div className="space-y-12 sm:space-y-16">
-          {featured.map((project, idx) => (
-            <FadeIn key={project.slug} direction="up" delay={idx * 0.1}>
-              <SpotlightCard className="p-0 border border-border/90 bg-bg-secondary hover:border-accent/40 shadow-2xl transition-all duration-300 overflow-hidden">
-                {/* Repo Header Bar */}
-                <div className="flex items-center justify-between px-5 sm:px-7 py-3 bg-bg-tertiary border-b border-border font-mono text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <FolderGit2 className="w-4 h-4 text-accent" />
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      className="font-semibold text-foreground hover:text-accent transition-colors flex items-center gap-1.5"
-                    >
-                      <span>kriha-enterprise/{project.slug}</span>
-                    </Link>
-                    <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] bg-bg-secondary border border-border text-text-secondary">
-                      {project.tier}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-[11px] text-text-secondary">
-                    <span className="flex items-center gap-1">
-                      <GitBranch className="w-3 h-3 text-syntax-string" />
-                      production
-                    </span>
-                    <span className="hidden sm:inline-block">&middot;</span>
-                    <span className="hidden sm:flex items-center gap-1 text-emerald-400">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      deployed
-                    </span>
-                  </div>
-                </div>
-
-                {/* Content Grid */}
-                <div className="p-6 sm:p-8 lg:p-10">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                    {/* Left Column: Metadata, Highlights & Metrics */}
-                    <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2 font-mono text-xs text-syntax-comment">
-                          <span>category: &quot;{project.category}&quot;</span>
-                        </div>
-
-                        <h3 className="text-2xl sm:text-3xl font-bold text-foreground hover:text-accent transition-colors font-mono">
-                          <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-2 group">
-                            <span>{project.title}</span>
-                            <ArrowUpRight className="w-5 h-5 text-accent opacity-0 -translate-x-2 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0" />
-                          </Link>
-                        </h3>
-
-                        <p className="mt-1 text-xs font-mono text-syntax-function font-medium">
-                          {project.tagline}
-                        </p>
-
-                        <p className="mt-4 text-sm text-text-secondary leading-relaxed">
-                          {project.summary}
-                        </p>
-                      </div>
-
-                      {/* Key Metrics Chips */}
-                      <div className="grid grid-cols-3 gap-2 py-3 border-y border-border/70 font-mono">
-                        {project.metrics.map((m) => (
-                          <div key={m.label} className="p-2 rounded bg-bg-tertiary/70 border border-border/60 text-center">
-                            <span className="text-xs sm:text-sm font-bold text-accent block">
-                              {m.value}
-                            </span>
-                            <span className="text-[10px] text-text-secondary block mt-0.5 truncate">
-                              {m.label}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Tech Stack Chips */}
-                      <div className="flex flex-wrap gap-1.5 font-mono text-xs">
-                        {project.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2 py-1 rounded bg-bg-tertiary border border-border text-text-secondary text-[11px]"
-                          >
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Actions */}
-                      <div className="pt-2 flex flex-wrap items-center gap-4">
-                        <Button href={`/projects/${project.slug}`} icon={ArrowRight}>
-                          Inspect Architecture
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Right Column: Interactive Mockup */}
-                    <div className="lg:col-span-7">
-                      <ProjectMockup slug={project.slug} />
-                    </div>
-                  </div>
-                </div>
-              </SpotlightCard>
-            </FadeIn>
-          ))}
+    <section
+      id="work-section"
+      ref={sectionRef}
+      aria-label="Selected Work"
+      className="editorial-grid-light relative overflow-x-clip bg-ivory text-ink"
+    >
+      {/* Intro Header Spread */}
+      <div className="mx-auto max-w-[1600px] px-6 pb-10 pt-24 sm:px-10 sm:pt-32 lg:px-14 lg:pb-12">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone sm:text-[11px]">
+          <span className="text-vermilion">03 / SELECTED WORK</span>
+          <span>PRODUCTION PLATFORMS &amp; SYSTEMS ({String(projects.length).padStart(2, '0')})</span>
         </div>
-      </Container>
+
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <div>
+            <h2 className="font-display text-[15vw] uppercase leading-[0.84] tracking-[-0.02em] text-ink sm:text-[11vw] lg:text-[7.5vw]">
+              SELECTED <span className="text-vermilion">WORK</span>
+            </h2>
+          </div>
+
+          <div className="flex flex-col items-start gap-5 lg:items-end">
+            <p className="max-w-md text-sm leading-relaxed text-stone lg:text-right sm:text-[15px]">
+              Multi-role logistics suites, academic ERPs, Next.js storefronts,
+              and accessible component architecture shipped to real users.
+            </p>
+            <Magnetic strength={0.22}>
+              <Link
+                href="/projects"
+                data-cursor="INDEX"
+                className="group inline-flex items-center gap-3 border border-ink px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors duration-300 hover:bg-ink hover:text-ivory"
+              >
+                <span>View Full Index</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </Magnetic>
+          </div>
+        </div>
+      </div>
+
+      {/* Pinned Horizontal Gallery Wrapper (Desktop) / Vertical Stack (Mobile) */}
+      <div
+        ref={trackWrapperRef}
+        className="relative w-full overflow-hidden lg:h-[100svh] lg:border-t lg:border-ink/15"
+      >
+        {/* Horizontal Counter Bar (Desktop only) */}
+        <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 hidden items-center justify-between px-14 pt-6 font-mono text-[11px] uppercase tracking-[0.22em] text-stone lg:flex">
+          <div className="flex items-center gap-4">
+            <span className="font-semibold text-ink tabular-nums">
+              {String(activeIdx + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+            </span>
+            <span className="text-ink/30">—</span>
+            <span className="text-ink">{projects[activeIdx]?.title}</span>
+          </div>
+          <span>SCROLL TO ADVANCE →</span>
+        </div>
+
+        <div
+          ref={trackRef}
+          className="flex flex-col divide-y divide-ink/15 lg:h-full lg:w-max lg:flex-row lg:divide-x lg:divide-y-0"
+          style={{ willChange: 'transform' }}
+        >
+          {projects.map((project, idx) => {
+            const num = String(idx + 1).padStart(2, '0');
+            const isAlt = idx % 2 === 1;
+
+            return (
+              <article
+                key={project.slug}
+                className="project-panel relative flex w-full shrink-0 items-center px-6 py-16 sm:px-10 sm:py-20 lg:h-full lg:w-[92vw] lg:max-w-[1440px] lg:px-14 lg:pb-16 lg:pt-20"
+              >
+                <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                  {/* Text Column */}
+                  <div
+                    className={`flex flex-col justify-between gap-6 lg:col-span-5 ${
+                      isAlt ? 'lg:order-2' : 'lg:order-1'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="font-display text-6xl leading-none text-vermilion sm:text-7xl lg:text-8xl">
+                          {num}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">
+                          {project.timeline}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-stone">
+                        <span className="border border-ink/25 px-2.5 py-1 text-ink">
+                          {project.tier}
+                        </span>
+                        <span>{project.category}</span>
+                      </div>
+
+                      <h3 className="mt-5 font-grotesk text-3xl font-bold leading-[1.06] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[2.75rem]">
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          data-cursor="OPEN"
+                          className="transition-colors hover:text-vermilion"
+                        >
+                          {project.title}
+                        </Link>
+                      </h3>
+
+                      <p className="mt-3 font-mono text-xs uppercase tracking-[0.12em] text-stone">
+                        {project.role} · {project.client || 'Independent'}
+                      </p>
+
+                      <p className="mt-5 text-sm leading-relaxed text-ink/75 sm:text-[15px]">
+                        {project.summary}
+                      </p>
+                    </div>
+
+                    {/* Tech List (Editorial inline, no rounded pills) */}
+                    <div className="border-t border-ink/15 pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-stone">
+                      {project.tags.join('  /  ')}
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap items-center gap-4 pt-1">
+                      <Magnetic strength={0.2}>
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          data-cursor="CASE"
+                          className="group inline-flex items-center gap-3 bg-ink px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ivory transition-colors duration-300 hover:bg-vermilion"
+                        >
+                          <span>Case Study</span>
+                          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </Link>
+                      </Magnetic>
+
+                      {project.repoUrl ? (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-cursor="CODE"
+                          className="editorial-link inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-ink hover:text-vermilion"
+                        >
+                          <Github className="h-4 w-4" />
+                          <span>Source</span>
+                        </a>
+                      ) : (
+                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-stone">
+                          {project.deploymentStatus}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Interactive Architectural Preview Plate */}
+                  <div
+                    className={`lg:col-span-7 ${
+                      isAlt ? 'lg:order-1' : 'lg:order-2'
+                    }`}
+                  >
+                    <EditorialProjectVisual slug={project.slug} dark={isAlt} />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Bottom Horizontal Scroll Progress Rail (Desktop only) */}
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 hidden h-[3px] bg-ink/10 lg:block">
+          <div
+            ref={progressRef}
+            className="h-full w-full origin-left scale-x-0 bg-vermilion"
+            style={{ willChange: 'transform' }}
+          />
+        </div>
+      </div>
     </section>
   );
 }

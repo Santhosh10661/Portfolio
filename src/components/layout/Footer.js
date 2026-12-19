@@ -1,156 +1,156 @@
 import Link from 'next/link';
-import { Github, Linkedin, Mail, ArrowUpRight, GitBranch, Check, Terminal } from 'lucide-react';
-import { Container } from '@/components/ui/Container';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { personalInfo } from '@/data/personal';
+import { projects } from '@/data/projects';
+import { useLenis } from '@/components/core/SmoothScrollProvider';
+import { Magnetic } from '@/components/core/Magnetic';
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const lenis = useLenis();
+  const year = new Date().getFullYear();
+
+  const scrollToTop = () => {
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 1.2 });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   return (
-    <footer className="border-t border-border bg-bg-secondary/40 font-mono">
-      <Container>
-        <div className="py-12 sm:py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
-          <div className="md:col-span-2">
+    <footer className="relative bg-ink text-ivory">
+      <div className="mx-auto max-w-[1600px] px-6 pb-8 pt-16 sm:px-10 lg:px-14 lg:pt-20">
+        {/* Top Multi-Column Editorial Grid */}
+        <div className="grid grid-cols-1 gap-12 border-b border-ivory/15 pb-14 md:grid-cols-12">
+          {/* Col 1: Identity */}
+          <div className="md:col-span-5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-foreground hover:text-accent transition-colors"
+              className="font-display text-4xl uppercase leading-none tracking-tight text-ivory sm:text-5xl"
             >
-              <Terminal className="w-4 h-4 text-accent" />
-              <span className="text-accent">&lt;</span>
-              <span>santhosh.dev</span>
-              <span className="text-accent">/&gt;</span>
+              SANTHOSH <span className="text-vermilion">K.</span>
             </Link>
-            <p className="mt-3 max-w-sm text-xs sm:text-sm text-text-secondary leading-relaxed">
-              {'// Frontend developer specializing in high-performance web applications and cross-platform mobile runtimes with React, Next.js, and React Native.'}
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-stone-light">
+              Frontend Developer based in Chennai, India — engineering
+              production web platforms and cross-platform mobile apps with
+              React.js, Next.js, and React Native.
             </p>
-            <div className="mt-5 flex items-center gap-2.5">
-              <a
-                href={personalInfo.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub Profile"
-                className="px-3 py-1.5 rounded border border-border bg-bg-secondary text-xs text-text-secondary hover:text-accent hover:border-accent/40 transition-colors flex items-center gap-1.5"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>github</span>
-              </a>
-              <a
-                href={personalInfo.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn Profile"
-                className="px-3 py-1.5 rounded border border-border bg-bg-secondary text-xs text-text-secondary hover:text-accent hover:border-accent/40 transition-colors flex items-center gap-1.5"
-              >
-                <Linkedin className="w-3.5 h-3.5" />
-                <span>linkedin</span>
-              </a>
-              <a
-                href={`mailto:${personalInfo.email}`}
-                aria-label="Send Email"
-                className="px-3 py-1.5 rounded border border-border bg-bg-secondary text-xs text-text-secondary hover:text-accent hover:border-accent/40 transition-colors flex items-center gap-1.5"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>email</span>
-              </a>
+            <div className="mt-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory/80">
+              <span className="h-2 w-2 rounded-full bg-volt" />
+              <span>Available for Frontend &amp; Cross-Platform Roles</span>
             </div>
           </div>
 
-          {/* Quick links */}
-          <div>
-            <h4 className="text-xs uppercase tracking-wider text-text-secondary/70 mb-3 text-syntax-comment">
-              {'// Navigation'}
-            </h4>
-            <ul className="space-y-2 text-xs">
+          {/* Col 2: Navigation */}
+          <div className="md:col-span-2">
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone-light">
+              INDEX
+            </h3>
+            <ul className="space-y-2.5 font-grotesk text-sm">
+              {[
+                { label: 'Home', href: '/' },
+                { label: 'About', href: '/about' },
+                { label: 'Work', href: '/projects' },
+                { label: 'Contact', href: '/contact' },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="editorial-link text-ivory/85 transition-colors hover:text-vermilion"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
               <li>
-                <Link href="/" className="text-text-secondary hover:text-accent transition-colors">
-                  $ cd /home
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="text-text-secondary hover:text-accent transition-colors">
-                  $ cat /about
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects" className="text-text-secondary hover:text-accent transition-colors">
-                  $ ls /projects
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-text-secondary hover:text-accent transition-colors">
-                  $ ./contact.sh
-                </Link>
+                <a
+                  href={personalInfo.resumeUrl}
+                  download="Santhosh_K_Resume.pdf"
+                  className="editorial-link text-ivory/85 transition-colors hover:text-vermilion"
+                >
+                  Resume (PDF)
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Featured projects */}
-          <div>
-            <h4 className="text-xs uppercase tracking-wider text-text-secondary/70 mb-3 text-syntax-comment">
-              {'// Repositories'}
-            </h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link
-                  href="/projects/logistics-platform"
-                  className="inline-flex items-center gap-1 text-text-secondary hover:text-accent transition-colors"
-                >
-                  <span>multi-role-logistics</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/projects/campus-management-erp"
-                  className="inline-flex items-center gap-1 text-text-secondary hover:text-accent transition-colors"
-                >
-                  <span>campus-management-erp</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/projects/agriculture-ecommerce"
-                  className="inline-flex items-center gap-1 text-text-secondary hover:text-accent transition-colors"
-                >
-                  <span>agriculture-ecommerce</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/projects/aura-design-system"
-                  className="inline-flex items-center gap-1 text-text-secondary hover:text-accent transition-colors"
-                >
-                  <span>aura-ui</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
+          {/* Col 3: Selected Work */}
+          <div className="md:col-span-3">
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone-light">
+              SELECTED WORK
+            </h3>
+            <ul className="space-y-2.5 font-grotesk text-sm">
+              {projects.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/projects/${p.slug}`}
+                    className="group inline-flex items-center gap-1.5 text-ivory/85 transition-colors hover:text-vermilion"
+                  >
+                    <span className="editorial-link">{p.title}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
-        </div>
-      </Container>
 
-      {/* VS Code Style Status Bar */}
-      <div className="border-t border-border bg-bg-tertiary/70 px-4 py-2 text-[11px] text-text-secondary flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4 flex-wrap">
-          <span className="flex items-center gap-1 text-syntax-string font-semibold">
-            <GitBranch className="w-3 h-3" />
-            main*
-          </span>
-          <span className="flex items-center gap-1">
-            <Check className="w-3 h-3 text-syntax-string" />
-            0 errors, 0 warnings
-          </span>
-          <span className="hidden sm:inline">Next.js 14 &middot; Tailwind CSS &middot; Framer Motion</span>
+          {/* Col 4: Connect + Back To Top */}
+          <div className="flex flex-col justify-between gap-8 md:col-span-2 md:items-end">
+            <div className="md:text-right">
+              <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone-light">
+                SOCIAL
+              </h3>
+              <ul className="space-y-2.5 font-grotesk text-sm">
+                <li>
+                  <a
+                    href={personalInfo.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link text-ivory/85 transition-colors hover:text-vermilion"
+                  >
+                    GitHub
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={personalInfo.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link text-ivory/85 transition-colors hover:text-vermilion"
+                  >
+                    LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:${personalInfo.email}`}
+                    className="editorial-link text-ivory/85 transition-colors hover:text-vermilion"
+                  >
+                    Email
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <Magnetic strength={0.3}>
+              <button
+                type="button"
+                onClick={scrollToTop}
+                data-cursor="TOP"
+                aria-label="Scroll back to top"
+                className="inline-flex h-14 w-14 items-center justify-center border border-ivory/25 text-ivory transition-colors duration-300 hover:border-vermilion hover:bg-vermilion"
+              >
+                <ArrowUp className="h-5 w-5" />
+              </button>
+            </Magnetic>
+          </div>
         </div>
 
-        <div className="flex items-center gap-4 text-text-secondary/70">
-          <span>UTF-8</span>
-          <span>LF</span>
-          <span>React (TypeScript)</span>
-          <span>&copy; {currentYear} Santhosh K</span>
+        {/* Bottom Copyright Strip */}
+        <div className="flex flex-col items-start justify-between gap-3 pt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-stone-light sm:flex-row sm:items-center">
+          <span>© {year} SANTHOSH K — ALL RIGHTS RESERVED</span>
+          <span>DESIGNED &amp; ENGINEERED IN CHENNAI, INDIA</span>
+          <span className="text-ivory/60">NEXT.JS · GSAP · LENIS</span>
         </div>
       </div>
     </footer>

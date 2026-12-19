@@ -1,109 +1,277 @@
-import { motion } from 'framer-motion';
-import { Container } from '@/components/ui/Container';
-import { SectionHeading } from '@/components/ui/SectionHeading';
+import { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { skillCategories } from '@/data/skills';
-import { Package, Check } from 'lucide-react';
-import { FadeIn, StaggerContainer, staggerItem, SpotlightCard } from '@/components/ui/Motion';
 
-// Map skill levels to progress percentage & syntax colors
-const levelConfig = {
-  Advanced: { pct: '92%', badge: 'text-syntax-string bg-syntax-string/10 border-syntax-string/20', bar: 'bg-syntax-string' },
-  Proficient: { pct: '85%', badge: 'text-accent bg-accent/10 border-accent/20', bar: 'bg-accent' },
-  Intermediate: { pct: '74%', badge: 'text-syntax-number bg-syntax-number/10 border-syntax-number/20', bar: 'bg-syntax-number' },
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+// Map existing SVG assets in public/svg/ to real skills
+const skillSvgMap = {
+  'JavaScript (ES6+)': '/svg/javascript-1.svg',
+  'HTML5 & Semantic Web': '/svg/html-icon.svg',
+  'CSS3 & Modern Layouts': '/svg/css-icon.svg',
+  'React.js': '/svg/react-js-icon.svg',
+  'React Native (Expo & CLI/Bare)': '/svg/react-js-icon.svg',
+  'Tailwind CSS': '/svg/tailwind.svg',
+  'SCSS / SASS': '/svg/scss.svg',
 };
 
+const marqueePrimary = [
+  'REACT.JS',
+  'NEXT.JS',
+  'REACT NATIVE',
+  'REDUX TOOLKIT',
+  'JAVASCRIPT ES6+',
+  'TAILWIND CSS',
+  'MATERIAL UI',
+  'REST API',
+];
+
+const marqueeSecondary = [
+  'CROSS-PLATFORM UI',
+  'SCSS / SASS',
+  'AXIOS',
+  'CONTEXT API',
+  'HTML5 & CSS3',
+  'FRAMER MOTION',
+  'COMPONENT ARCHITECTURE',
+  'PERFORMANCE',
+];
+
 export function Skills() {
+  const sectionRef = useRef(null);
+  const floatRef = useRef(null);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [hoveredSkill, setHoveredSkill] = useState(null);
+
+  const allSkills = skillCategories.flatMap((cat) =>
+    cat.skills.map((s) => ({
+      ...s,
+      category: cat.name,
+      svg: skillSvgMap[s.name] || null,
+    }))
+  );
+
+  const visibleSkills =
+    activeCategory === 'All'
+      ? allSkills
+      : allSkills.filter((s) => s.category === activeCategory);
+
+  const categories = ['All', ...skillCategories.map((c) => c.name)];
+
+  // Cursor-following floating preview plate (desktop fine pointer only)
+  useEffect(() => {
+    const floatEl = floatRef.current;
+    const section = sectionRef.current;
+    if (!floatEl || !section) return;
+
+    const isFine = window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 1024;
+    if (!isFine) return;
+
+    const xTo = gsap.quickTo(floatEl, 'x', { duration: 0.35, ease: 'power3.out' });
+    const yTo = gsap.quickTo(floatEl, 'y', { duration: 0.35, ease: 'power3.out' });
+
+    const onMove = (e) => {
+      xTo(e.clientX + 28);
+      yTo(e.clientY - 72);
+    };
+
+    section.addEventListener('mousemove', onMove, { passive: true });
+    return () => section.removeEventListener('mousemove', onMove);
+  }, []);
+
+  // Scroll-reveal for heading and marquee velocity feel
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.skill-row',
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          stagger: 0.03,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '.skill-list',
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      );
+    }, section);
+
+    return () => ctx.revert();
+  }, [activeCategory]);
+
   return (
-    <section className="py-20 sm:py-32 bg-bg-secondary/30 border-t border-border dev-grid-bg relative">
-      <Container>
-        <FadeIn direction="up">
-          <SectionHeading
-            badge="npm list --depth=0"
-            title="Production stack &amp; core dependencies."
-            description="Core engineering proficiencies across frontend frameworks, cross-platform mobile runtimes, state stores, and development tooling."
-          />
-        </FadeIn>
+    <section
+      id="skills-section"
+      ref={sectionRef}
+      aria-label="Skills and Technologies"
+      className="editorial-grid-dark relative overflow-x-clip bg-ink py-24 text-ivory sm:py-32 lg:py-36"
+    >
+      {/* Floating Cursor-Following Preview Plate (Desktop) */}
+      <div
+        ref={floatRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed left-0 top-0 z-[80] hidden w-56 border border-vermilion bg-ink p-4 shadow-none transition-opacity duration-200 lg:block ${
+          hoveredSkill ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ willChange: 'transform, opacity' }}
+      >
+        {hoveredSkill && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-vermilion">
+              <span>{hoveredSkill.level}</span>
+              <span>{hoveredSkill.highlight ? 'CORE' : 'PROFICIENT'}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              {hoveredSkill.svg ? (
+                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center border border-ivory/15 bg-ivory p-1.5">
+                  <Image
+                    src={hoveredSkill.svg}
+                    alt=""
+                    width={28}
+                    height={28}
+                    className="h-full w-full object-contain"
+                    unoptimized
+                  />
+                </div>
+              ) : (
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-ivory/15 bg-vermilion font-display text-xl text-ivory">
+                  {hoveredSkill.name.charAt(0)}
+                </div>
+              )}
+              <div>
+                <p className="font-grotesk text-sm font-bold leading-tight text-ivory">
+                  {hoveredSkill.name}
+                </p>
+                <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-stone-light">
+                  {hoveredSkill.category}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
-        <StaggerContainer
-          staggerDelay={0.1}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {skillCategories.map((category) => {
-            const scopeSlug = category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      {/* Opposing Kinetic Typography Marquees */}
+      <div className="mb-20 select-none overflow-hidden border-y border-ivory/15 py-5 sm:mb-24 sm:py-6">
+        <div className="flex w-max animate-marquee items-center gap-10 whitespace-nowrap">
+          {[...marqueePrimary, ...marqueePrimary].map((word, idx) => (
+            <span
+              key={`m1-${idx}`}
+              className="flex items-center gap-10 font-display text-4xl uppercase leading-none text-ivory sm:text-6xl lg:text-7xl"
+            >
+              <span>{word}</span>
+              <span className="inline-block h-3 w-3 rounded-full bg-vermilion" />
+            </span>
+          ))}
+        </div>
 
+        <div className="mt-4 flex w-max animate-marquee-reverse items-center gap-10 whitespace-nowrap">
+          {[...marqueeSecondary, ...marqueeSecondary].map((word, idx) => (
+            <span
+              key={`m2-${idx}`}
+              className="text-stroke-ivory flex items-center gap-10 font-display text-4xl uppercase leading-none sm:text-6xl lg:text-7xl"
+            >
+              <span>{word}</span>
+              <span className="inline-block h-2.5 w-2.5 bg-volt" />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
+        {/* Section Header */}
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-ivory/15 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-stone-light sm:text-[11px]">
+          <span className="text-vermilion">04 / TECHNICAL STACK &amp; CRAFT</span>
+          <span>{allSkills.length} TECHNOLOGIES &amp; PRACTICES</span>
+        </div>
+
+        <div className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <h2 className="font-display text-5xl uppercase leading-[0.88] text-ivory sm:text-7xl lg:text-8xl">
+              TOOLS &amp; <span className="text-vermilion">EXPERTISE</span>
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-sm leading-relaxed text-stone-light sm:text-[15px]">
+              No progress bars or guesswork. Hover over any technology below to
+              inspect its role in my daily frontend and cross-platform mobile
+              engineering workflow.
+            </p>
+          </div>
+        </div>
+
+        {/* Minimal Editorial Underline Filter Tabs */}
+        <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-ivory/15 pb-4">
+          {categories.map((cat) => {
+            const isActive = activeCategory === cat;
             return (
-              <motion.div key={category.name} variants={staggerItem} className="h-full">
-                <SpotlightCard className="flex flex-col justify-between h-full p-0 border border-border/90 bg-bg-secondary shadow-xl overflow-hidden group">
-                  {/* Terminal Card Header */}
-                  <div className="flex items-center justify-between px-4 py-3 bg-bg-tertiary border-b border-border font-mono text-xs">
-                    <div className="flex items-center gap-2">
-                      <Package className="w-3.5 h-3.5 text-accent" />
-                      <span className="text-foreground font-semibold">@{scopeSlug}</span>
-                    </div>
-                    <span className="text-[11px] text-text-secondary/70">
-                      v{category.skills.length}.0
-                    </span>
-                  </div>
-
-                  {/* Dependencies List with Code Styling */}
-                  <div className="p-5 font-mono text-xs space-y-3.5">
-                    <div className="text-[11px] text-syntax-comment mb-2">
-                      {`// ${category.name} (${category.skills.length} packages installed)`}
-                    </div>
-
-                    {category.skills.map((skill) => {
-                      const cfg = levelConfig[skill.level] || levelConfig.Proficient;
-
-                      return (
-                        <div key={skill.name} className="space-y-1.5 group/item">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  skill.highlight ? 'bg-accent shadow-sm shadow-accent' : 'bg-text-secondary/40'
-                                }`}
-                              />
-                              <span
-                                className={`font-medium ${
-                                  skill.highlight ? 'text-foreground' : 'text-text-secondary'
-                                } group-hover/item:text-accent transition-colors`}
-                              >
-                                &quot;{skill.name}&quot;
-                              </span>
-                            </div>
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded border ${cfg.badge}`}
-                            >
-                              {skill.level}
-                            </span>
-                          </div>
-
-                          {/* Skill Proficiency Bar */}
-                          <div className="h-1 w-full bg-border/50 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full ${cfg.bar} transition-all duration-700 opacity-80 group-hover/item:opacity-100`}
-                              style={{ width: cfg.pct }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Card Terminal Footer */}
-                  <div className="px-4 py-2.5 bg-bg-tertiary/60 border-t border-border flex items-center justify-between text-[11px] font-mono text-text-secondary">
-                    <span className="flex items-center gap-1.5 text-syntax-string">
-                      <Check className="w-3.5 h-3.5" />
-                      audit passed
-                    </span>
-                    <span className="text-text-secondary/60">0 vulnerabilities</span>
-                  </div>
-                </SpotlightCard>
-              </motion.div>
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`relative pb-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                  isActive
+                    ? 'text-vermilion'
+                    : 'text-stone-light hover:text-ivory'
+                }`}
+              >
+                {cat}
+                {isActive && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-vermilion" />
+                )}
+              </button>
             );
           })}
-        </StaggerContainer>
-      </Container>
+        </div>
+
+        {/* Interactive Full-Width Index Rows */}
+        <div className="skill-list divide-y divide-ivory/15 border-b border-ivory/15">
+          {visibleSkills.map((skill, idx) => (
+            <div
+              key={`${skill.category}-${skill.name}`}
+              onMouseEnter={() => setHoveredSkill(skill)}
+              onMouseLeave={() => setHoveredSkill(null)}
+              data-cursor="INFO"
+              className="skill-row group relative grid cursor-default grid-cols-12 items-center gap-4 overflow-hidden px-2 py-4 transition-colors duration-300 hover:bg-vermilion hover:text-ivory sm:px-4 sm:py-5"
+            >
+              <span className="col-span-2 font-mono text-[11px] tracking-[0.16em] text-stone-light transition-colors group-hover:text-ivory sm:col-span-1">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+
+              <div className="col-span-7 flex items-center gap-3 sm:col-span-6">
+                <span className="font-grotesk text-xl font-bold tracking-tight text-ivory transition-transform duration-300 ease-editorial group-hover:translate-x-2 sm:text-2xl lg:text-3xl">
+                  {skill.name}
+                </span>
+                {skill.highlight && (
+                  <span className="hidden h-1.5 w-1.5 rounded-full bg-volt group-hover:bg-ivory sm:inline-block" />
+                )}
+              </div>
+
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-stone-light transition-colors group-hover:text-ivory/90 sm:col-span-3 sm:block">
+                {skill.category}
+              </span>
+
+              <span className="col-span-3 text-right font-mono text-[10px] uppercase tracking-[0.18em] text-vermilion transition-colors group-hover:text-ivory sm:col-span-2">
+                {skill.level}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
